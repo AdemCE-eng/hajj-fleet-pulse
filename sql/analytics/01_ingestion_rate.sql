@@ -23,19 +23,32 @@ loaded AS (
     WHERE a.loaded_at >= b.starts_at AND a.loaded_at < b.ends_at
     GROUP BY 1
 ),
-status_windows AS (
-    SELECT observed_at,
+polled_status AS (
+    SELECT observed_at, run_no, payload ->> 'running' AS running,
            lead(observed_at, 1, 'infinity'::timestamptz)
                OVER (ORDER BY observed_at, status_id) AS next_observed_at,
-           (payload ->> 'activeBuses')::integer AS active_buses
+           (payload ->> 'activeBuses')::integer AS active_buses,
+           coalesce(nullif((payload #>> '{reporting,meanSec}')::numeric, 0), 5) AS report_interval_seconds
     FROM raw.sim_status
+),
+status_windows AS (
+    SELECT s.observed_at, s.active_buses, s.report_interval_seconds,
+           CASE WHEN s.running = 'false' THEN least(s.next_observed_at, (
+               SELECT to_timestamp(min(r.window_start) / 1000.0)
+               FROM raw.sim_status r
+               WHERE r.run_no > s.run_no
+                 AND r.window_start >= extract(epoch FROM s.observed_at) * 1000
+           )) ELSE s.next_observed_at END AS next_observed_at
+    FROM polled_status s
 ),
 minute_status AS (
     SELECT m.minute_start, sum(overlap.seconds) AS status_seconds,
-           sum(overlap.seconds * s.active_buses) AS active_bus_seconds
+           sum(overlap.seconds * s.active_buses) AS active_bus_seconds,
+           sum(overlap.seconds * s.active_buses / s.report_interval_seconds) AS expected_rows
     FROM minutes m
     JOIN status_windows s
       ON s.observed_at < m.covered_end AND s.next_observed_at > m.covered_start
+     AND s.next_observed_at > s.observed_at
     CROSS JOIN LATERAL (
         SELECT extract(epoch FROM least(s.next_observed_at, m.covered_end)
                                  - greatest(s.observed_at, m.covered_start)) AS seconds
@@ -46,7 +59,7 @@ minute_status AS (
 estimated AS (
     SELECT m.*, extract(epoch FROM m.covered_end - m.covered_start) AS covered_seconds,
            coalesce(s.status_seconds, 0) AS status_seconds,
-           s.active_bus_seconds,
+           s.active_bus_seconds, s.expected_rows,
            coalesce(l.batches, 0) AS batches,
            coalesce(l.received_rows, 0) AS received_rows
     FROM minutes m
@@ -58,8 +71,8 @@ SELECT minute_start, covered_start, covered_end, covered_seconds,
        round(active_bus_seconds / nullif(status_seconds, 0), 1) AS avg_active_buses,
        batches, received_rows,
        CASE WHEN status_seconds = covered_seconds
-            THEN round(active_bus_seconds / 5, 1) END AS expected_rows,
+            THEN round(expected_rows, 1) END AS expected_rows,
        CASE WHEN status_seconds = covered_seconds
-            THEN round(received_rows - active_bus_seconds / 5, 1) END AS row_difference
+            THEN round(received_rows - expected_rows, 1) END AS row_difference
 FROM estimated
 ORDER BY minute_start;

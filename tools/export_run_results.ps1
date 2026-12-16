@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][datetimeoffset]$CaptureStart,
     [Parameter(Mandatory)][datetimeoffset]$CaptureEnd,
-    [ValidateSet('transit_graded', 'transit')][string]$Database = 'transit_graded'
+    [ValidateSet('transit_graded', 'transit_rehearsal', 'transit')][string]$Database = 'transit_graded'
 )
 
 $ErrorActionPreference = 'Stop'

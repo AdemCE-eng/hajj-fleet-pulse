@@ -110,7 +110,7 @@ Get-Content -Raw sql/analytics/01_ingestion_rate.sql |
         -v "capture_start=$reportStart" -v "capture_end=$reportEnd"
 ```
 
-Sum the committed batch counts by database load minute. The estimate uses the latest observed active fleet size for each part of the minute at one reading per bus per five seconds. Partial minutes use the seconds inside the capture window. Minutes with no committed batches still show zero, and minutes without full status coverage leave the estimate blank. The estimate can differ from received rows because the active fleet can change between status polls.
+Sum the committed batch counts by database load minute. The estimate uses the latest observed active fleet size and configured reporting interval for each part of the minute. The course default is one reading per bus per five seconds. Partial minutes use the seconds inside the capture window. Minutes with no committed batches still show zero, and minutes without full status coverage leave the estimate blank. A pre-start idle snapshot stops counting at the next run's known start. The estimate can differ from received rows because the active fleet can change between status polls.
 
 ## Clean GPS readings
 
@@ -183,6 +183,8 @@ It copies the cleaned positions without indexes, picks a bus and gate once, and 
 
 The [four-page report PDF](docs/report.pdf) summarizes the architecture, reference model, data quality, speed analysis and index benchmark. Its editable [HTML source](docs/report.html) prints on A4. The [ten-minute demo guide](docs/demo.md) includes timings and read-only queries. The report treats the shared instructor capture as pending and labels the results as local.
 
+The [end-to-end rehearsal](docs/local-rehearsal.md) records a separate, accelerated local capture that reconciled with the simulator's final count.
+
 ## Simulator settings
 
 The defaults suit the project: 10× simulated speed and one report per bus every 5 seconds on average. You can change settings in a `.env` file next to `docker-compose.yml`, then run `docker compose up -d` again:
@@ -219,7 +221,7 @@ Import assignments from that same simulator with `ingest/bus_plans.py --sim-url`
 .\tools\export_run_results.ps1 -CaptureStart '<start ISO 8601>' -CaptureEnd '<end ISO 8601>'
 ```
 
-The script exports capture coverage, ingestion rate, load audit, quality counts, bus and plan speeds, slowest plans and index measurements to `logs/transit_graded-results/`. Check `capture-coverage.csv` for pre-start status, the first and last received send times, and a finished snapshot with zero pending late readings. Compare the captured count with the final simulator count and check the receiver log for disconnects. These observations help assess coverage; the final status alone cannot prove that every reading arrived. Use the outputs to update the report and rerender its PDF.
+The script exports capture coverage, ingestion rate, load audit, quality counts, bus and plan speeds, slowest plans and index measurements to `logs/transit_graded-results/`. Check `capture-coverage.csv` for pre-start status, the first and last assigned send times, and a finished snapshot with zero pending late readings. For a single-run capture, compare the capture-window total with the final simulator count. The file also shows how many readings could not be assigned to a run, and repeats both window totals on each run row. Check the receiver log for disconnects. These observations help assess coverage; the final status alone cannot prove that every reading arrived. Use the outputs to update the report and rerender its PDF.
 
 ## Troubleshooting
 

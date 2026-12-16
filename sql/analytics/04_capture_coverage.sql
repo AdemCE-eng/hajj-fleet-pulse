@@ -21,11 +21,17 @@ received AS (
     FROM raw.position p CROSS JOIN bounds b
     WHERE p.ingested_at >= b.starts_at AND p.ingested_at < b.ends_at
     GROUP BY p.run_no
+),
+capture_totals AS (
+    SELECT coalesce(sum(captured_rows), 0) AS capture_window_rows,
+           coalesce(sum(captured_rows) FILTER (WHERE run_no IS NULL), 0) AS unassigned_capture_rows
+    FROM received
 )
 SELECT r.run_no, to_timestamp(r.window_start / 1000.0) AS run_started_at,
        early.observed_at AS pre_start_status_at,
        r.first_run_status_at, r.status_snapshots,
        coalesce(p.captured_rows, 0) AS captured_rows,
+       totals.capture_window_rows, totals.unassigned_capture_rows,
        to_timestamp(p.first_send_ms / 1000.0) AS first_send_at,
        to_timestamp(p.last_send_ms / 1000.0) AS last_send_at,
        round((p.first_send_ms::numeric - r.window_start) / 1000, 3) AS first_send_delay_seconds,
@@ -33,6 +39,7 @@ SELECT r.run_no, to_timestamp(r.window_start / 1000.0) AS run_started_at,
        terminal.reports_sent AS simulator_reports_sent,
        coalesce(terminal.pending_late = 0, false) AS observed_finished_and_drained
 FROM runs r
+CROSS JOIN capture_totals totals
 LEFT JOIN received p USING (run_no)
 LEFT JOIN LATERAL (
     SELECT max(s.observed_at) AS observed_at
