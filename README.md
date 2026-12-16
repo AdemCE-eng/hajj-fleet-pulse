@@ -203,13 +203,23 @@ Your local simulator sends clean data by default. To practise the data-quality m
 SIM_CONFIG_FILE=/config/course.json docker compose up -d sim
 ```
 
-The graded ingestion run uses your instructor's shared simulator, with its own fault settings. Use a separate database for that run so local test data and clock metadata do not mix with graded data. Apply the raw SQL files to that database and set `DATABASE_URL` to its connection string. Set `SIM_API_TOKEN` in the process environment, then start the consumer before the instructor begins the feed.
+The graded ingestion run uses your instructor's shared simulator, with its own fault settings. Prepare the separate `transit_graded` database with the command below. It installs the extensions, creates the raw tables, and loads the reference CSVs. Rerunning it keeps any existing capture data. Set `SIM_API_TOKEN` in the process environment, then start the consumer before the instructor begins the feed.
 
 ```powershell
+.\tools\prepare_graded_db.ps1
+$env:DATABASE_URL = 'postgresql://student:student@127.0.0.1:5433/transit_graded'
 .\.venv\Scripts\python ingest/positions.py --continuous --sim-url https://your-course-simulator
 ```
 
 Use the HTTP(S) base URL supplied by your instructor. The consumer sends the token in the Authorization header for both status requests and the WebSocket. When the status first reports that a run has ended, the consumer logs it and keeps listening for late readings. Press Ctrl+C after the feed has drained. The shared instance is read-only and returns `403` for configuration and simulator control requests.
+
+Import assignments from that same simulator with `ingest/bus_plans.py --sim-url`, using the same database and token environment variables. After capture, rebuild the analysis and export the evidence. Use the actual wall-clock capture boundaries with an explicit UTC offset.
+
+```powershell
+.\tools\export_run_results.ps1 -CaptureStart '<start ISO 8601>' -CaptureEnd '<end ISO 8601>'
+```
+
+The script exports the ingestion rate, load audit, quality counts, bus and plan speeds, slowest plans and index measurements to `logs/transit_graded-results/`. Use these outputs to update the report and rerender its PDF.
 
 ## Troubleshooting
 
