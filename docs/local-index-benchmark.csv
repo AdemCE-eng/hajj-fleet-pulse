@@ -1,0 +1,7 @@
+query_name,indexed,measured_runs,plan_nodes,median_execution_ms,median_shared_hits,median_shared_reads,index_build_ms,index_size_bytes
+bus_run,f,5,"[""Sort"", ""Seq Scan""]",0.222,128,0,,
+bus_run,t,5,"[""Index Scan""]",0.018,3,0,3.450,278528
+gate_200m,f,5,"[""Unique"", ""Sort"", ""Seq Scan""]",5.401,128,0,,
+gate_200m,t,5,"[""Unique"", ""Sort"", ""Bitmap Heap Scan"", ""Bitmap Index Scan""]",0.077,24,0,10.539,253952
+speed_over_5,f,5,"[""Aggregate"", ""Seq Scan""]",1.068,128,0,,
+speed_over_5,t,5,"[""Aggregate"", ""Seq Scan""]",1.166,128,0,1.939,163840

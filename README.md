@@ -168,6 +168,17 @@ docker compose exec -T db psql -U student -d transit -c "SELECT * FROM mob.slowe
 
 `mob.bus_speed` gives distance in metres and time-weighted average speed in km/h. A track with no measured time interval has a null average speed. `mob.plan_speed` averages the available bus speeds per plan and run. `mob.slowest_plan_speed` ranks five plans per run and sums measured dwell per zone type. Overlapping visits of the same type for a bus count once, including shared departure and return parking. Different zone types can overlap, so their durations should be read separately. See the [local sample analysis](docs/local-speed-analysis.md) for an example.
 
+## Benchmark query indexes
+
+After loading the cleaned positions and refreshing the zone views, run the benchmark.
+
+```powershell
+Get-Content -Raw sql/analytics/03_index_benchmark.sql |
+    docker compose exec -T db psql -X -q --csv -v ON_ERROR_STOP=1 -U student -d transit
+```
+
+It copies the cleaned positions without indexes, picks a bus and gate once, and holds both inputs fixed for the comparison. Each condition uses `EXPLAIN (ANALYZE, BUFFERS)` with one warm-up followed by five timed executions. The test schema is rolled back. The [local benchmark results](docs/local-index-benchmark.md) include plans, timings, buffer use and index costs.
+
 ## Simulator settings
 
 The defaults suit the project: 10× simulated speed and one report per bus every 5 seconds on average. You can change settings in a `.env` file next to `docker-compose.yml`, then run `docker compose up -d` again:
