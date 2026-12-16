@@ -65,7 +65,18 @@ Query `raw.position_clock` to see the device timestamp in milliseconds alongside
 
 If the WebSocket disconnects, the consumer writes the readings already buffered and logs the interruption with a timestamp. It retries after 1, 2, 4 seconds and so on, up to 30 seconds between attempts. Receiving a frame resets the delay. Reconnection resumes the live stream, so readings sent while disconnected may be missing.
 
-The team used Codex to configure Docker, implement the raw tables and local Python consumer, and verify batch counts, run assignment and simulated timestamps against PostgreSQL.
+## Load the reference CSVs
+
+Run these commands from the project root with the database service running.
+
+```powershell
+Get-Content -Raw sql/ddl/03_reference_sources.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+Get-Content -Raw sql/transform/01_load_reference_sources.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+```
+
+The loader copies the course CSVs into temporary tables, converts WKT to PostGIS geometries with SRID 4326, and saves the results in `ref.source_plan` and `ref.source_bus`. Empty geometries stay null. Drop-off polygons use a common MultiPolygon type. Loading the same course files again skips IDs already present. These source tables preserve the CSV layout for the later relational model.
+
+The team used Codex to configure Docker, implement ingestion and reference loading, and verify batch counts, simulated timestamps and the imported reference data against PostgreSQL.
 
 ## Simulator settings
 
