@@ -87,6 +87,17 @@ The loader reads up to 5,000 assignments per page and writes `ref.bus_plan` afte
 
 The team used Codex to configure Docker, implement ingestion and reference loading, and verify batch counts, simulated timestamps and the imported reference data against PostgreSQL.
 
+## Build the normalized reference model
+
+After importing both CSV files and the simulator assignments, run the model DDL and loader.
+
+```powershell
+Get-Content -Raw sql/ddl/05_reference_model.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+Get-Content -Raw sql/transform/02_load_reference_model.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+```
+
+The [ER diagram](docs/reference-erd.md) shows how plans, buses and shared zones connect. Use `ref.bus_plan_assignment` to look up a GPS bus ID, and `ref.plan_zone` to look up a plan's zones by role.
+
 ## Report ingestion counts
 
 Use the actual start and end of the capture, with a time zone offset. The following PowerShell example reproduces the [local sample report](docs/local-ingestion-rate.csv).
