@@ -122,7 +122,12 @@ Get-Content -Raw sql/transform/03_clean_positions.sql | docker compose exec -T d
 docker compose exec -T db psql -U student -d transit -c "SELECT * FROM dq.summary ORDER BY ingest_hour, reason;"
 ```
 
-The transform rebuilds `silver.position` and `dq.rejected_position` together from the historical raw readings. Each reading has one outcome and each rejected reading has one primary reason. Missing or invalid values and unknown buses or runs are screened first. Among the remaining rows for the same bus and device time, the earliest raw row wins. An identical JSON payload is an exact duplicate. A different payload at the same device time is a repeated timestamp. Accepted rows have a simulation timestamp and a WGS84 point.
+The transform rebuilds `silver.position` and `dq.rejected_position` together from the historical raw readings. Each reading has one outcome and each rejected reading has one primary reason. Missing or invalid values and unknown buses are screened first. Among the remaining rows for the same bus and device time, the earliest raw row wins. An identical JSON payload is an exact duplicate. A different payload at the same device time is a repeated timestamp. Accepted rows have a simulation timestamp and a WGS84 point.
+
+- A record is late when send time exceeds device time by more than 45 seconds. The local clean sample had a 0.5-second delay, and the course fault profile schedules late reports at 60 seconds or more.
+- A device time more than 2 seconds ahead of send time indicates clock skew. A device that consistently runs behind is flagged when the median delay for its bus and server run exceeds 45 seconds across at least 5 readings. Persistent transport delay can produce the same pattern.
+- After the timing checks, a device time below the largest device time already received for that bus and run is out of order. Rows without a known device-time run are rejected separately.
+- An isolated GPS jump has inbound and outbound segments longer than 100 m and faster than 150 km/h, while the segment directly between its neighbors stays within 150 km/h. The clean local sample's 99th-percentile segment speed was about 70 km/h. Speed uses simulated time. The rule needs a point on each side, so endpoint jumps and consecutive bad points can escape it.
 
 ## Simulator settings
 
