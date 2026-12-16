@@ -129,6 +129,8 @@ The transform rebuilds `silver.position` and `dq.rejected_position` together fro
 - After the timing checks, a device time below the largest device time already received for that bus and run is out of order. Rows without a known device-time run are rejected separately.
 - An isolated GPS jump has inbound and outbound segments longer than 100 m and faster than 150 km/h, while the segment directly between its neighbors stays within 150 km/h. The clean local sample's 99th-percentile segment speed was about 70 km/h. Speed uses simulated time. The rule needs a point on each side, so endpoint jumps and consecutive bad points can escape it.
 
+The [local data quality report](docs/data-quality-report.md) compares these rules with the simulator's fault log.
+
 ## Simulator settings
 
 The defaults suit the project: 10× simulated speed and one report per bus every 5 seconds on average. You can change settings in a `.env` file next to `docker-compose.yml`, then run `docker compose up -d` again:
