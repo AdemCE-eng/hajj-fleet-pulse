@@ -219,7 +219,7 @@ Import assignments from that same simulator with `ingest/bus_plans.py --sim-url`
 .\tools\export_run_results.ps1 -CaptureStart '<start ISO 8601>' -CaptureEnd '<end ISO 8601>'
 ```
 
-The script exports the ingestion rate, load audit, quality counts, bus and plan speeds, slowest plans and index measurements to `logs/transit_graded-results/`. Use these outputs to update the report and rerender its PDF.
+The script exports capture coverage, ingestion rate, load audit, quality counts, bus and plan speeds, slowest plans and index measurements to `logs/transit_graded-results/`. Check `capture-coverage.csv` for pre-start status, the first and last received send times, and a finished snapshot with zero pending late readings. Compare the captured count with the final simulator count and check the receiver log for disconnects. These observations help assess coverage; the final status alone cannot prove that every reading arrived. Use the outputs to update the report and rerender its PDF.
 
 ## Troubleshooting
 

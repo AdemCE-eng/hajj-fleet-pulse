@@ -44,8 +44,10 @@ try {
     New-Item -ItemType Directory -Force $outputPath | Out-Null
     $start = $CaptureStart.ToString('o', [Globalization.CultureInfo]::InvariantCulture)
     $end = $CaptureEnd.ToString('o', [Globalization.CultureInfo]::InvariantCulture)
+    $captureVariables = @('-v', "capture_start=$start", '-v', "capture_end=$end")
     $rateSql = Get-Content -Raw 'sql/analytics/01_ingestion_rate.sql'
-    Export-Query $rateSql 'ingestion-rate.csv' @('-v', "capture_start=$start", '-v', "capture_end=$end")
+    Export-Query $rateSql 'ingestion-rate.csv' $captureVariables
+    Export-Query (Get-Content -Raw 'sql/analytics/04_capture_coverage.sql') 'capture-coverage.csv' $captureVariables
     Export-Query 'SELECT * FROM raw.load_audit ORDER BY batch_id;' 'load-audit.csv'
     Export-Query 'SELECT * FROM dq.summary ORDER BY ingest_hour, reason;' 'quality-summary.csv'
     Export-Query 'SELECT * FROM mob.bus_speed ORDER BY run_no, b_id;' 'bus-speed.csv'
