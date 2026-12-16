@@ -1,0 +1,2 @@
+run_no,run_started_at,pre_start_status_at,first_run_status_at,status_snapshots,captured_rows,capture_window_rows,unassigned_capture_rows,first_send_at,last_send_at,first_send_delay_seconds,finished_status_at,pending_late,simulator_reports_sent,observed_finished_and_drained
+1,2026-12-16 17:20:02.305+00,2026-12-16 17:20:02.171458+00,2026-12-16 17:21:02.203628+00,2,754,754,0,2026-12-16 17:20:03.152+00,2026-12-16 17:20:59.151+00,0.847,2026-12-16 17:21:36.232127+00,0,754,t

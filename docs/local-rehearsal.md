@@ -10,4 +10,4 @@ The rehearsal used a separate Docker simulator on port 18082 and the `transit_re
 | Downstream results | 59 trajectories and all eight CSV exports generated |
 | Shared-feed database | `transit_graded` still contained zero GPS readings |
 
-The run was short enough that no periodic status poll fell during the active interval. That left those minutes without a trustworthy expected-row estimate. The rate report leaves those estimates blank while still counting actual arrivals. The shared instructor run and its separate end-to-end evidence remain pending.
+The run was short enough that no periodic status poll fell during the active interval. That left those minutes without a trustworthy expected-row estimate. The rate report leaves those estimates blank while still counting actual arrivals. See the [capture coverage CSV](local-rehearsal-coverage.csv) for the measured start, end and row counts.

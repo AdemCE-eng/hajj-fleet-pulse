@@ -2,6 +2,10 @@
 
 This folder contains everything you need for the project. The full specification is in [ASSIGNMENT.md](ASSIGNMENT.md); `Hajj-Fleet-Pulse-Handout.pdf` is the same document as a PDF.
 
+## Local-results submission
+
+The instructor's shared simulator URL, credentials and start time were unavailable when this submission was prepared. The project includes results from a local GPS sample, a fault-profile replay and a separate end-to-end rehearsal. The [report PDF](docs/report.pdf) identifies which data each result uses. The [demo guide](docs/demo.md) explains how to present the local evidence.
+
 ## Contents
 
 | Path | What it is |
@@ -181,7 +185,7 @@ It copies the cleaned positions without indexes, picks a bus and gate once, and 
 
 ## Report and demo
 
-The [four-page report PDF](docs/report.pdf) summarizes the architecture, reference model, data quality, speed analysis and index benchmark. Its editable [HTML source](docs/report.html) prints on A4. The [ten-minute demo guide](docs/demo.md) includes timings and read-only queries. The report treats the shared instructor capture as pending and labels the results as local.
+The [four-page report PDF](docs/report.pdf) summarizes the architecture, reference model, data quality, speed analysis and index benchmark. Its editable [HTML source](docs/report.html) prints on A4. The [ten-minute demo guide](docs/demo.md) includes timings and read-only queries.
 
 The [end-to-end rehearsal](docs/local-rehearsal.md) records a separate, accelerated local capture that reconciled with the simulator's final count.
 

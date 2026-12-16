@@ -42,7 +42,7 @@
   <main>
     <h1>Hajj Fleet Pulse</h1>
     <p class="subtitle">From GPS readings to bus routes, zone visits and plan-level analysis</p>
-    <p class="note"><strong>Evidence scope.</strong> Findings use the local course simulator and a separate local fault-profile replay. The instructor’s full shared-feed capture and grading results are pending.</p>
+    <p class="note"><strong>Submission scope.</strong> The instructor’s shared simulator URL, access credentials and start time were unavailable when this submission was prepared. All reported results come from the local course simulator.</p>
 
     <h3>Pipeline architecture</h3>
     <div class="flow" aria-label="Architecture diagram">
@@ -58,6 +58,7 @@
     <h3>Capture and recovery</h3>
     <p>The ingester expands each frame’s position map into rows. It writes roughly one second of rows with PostgreSQL <code>COPY</code> and stores one audit row in the same transaction. The raw JSON remains available for replay and diagnosis. On a WebSocket interruption, the client saves buffered readings, logs the time, and retries after 1, 2, 4 seconds and so on up to 30 seconds. Readings sent during the interruption can be absent from the capture.</p>
     <p>At startup and about once per minute, the client stores the simulator’s run number, start time and speed factor. Continuous mode stays connected after the end status so it can accept late records. The shared run needs its own database and the instructor’s URL, access token and start time.</p>
+    <p>In a separate accelerated rehearsal, the receiver subscribed before the start and observed a finished status with zero pending readings. The simulator sent 754 readings and the database committed 754. The tables below and on later pages use the original local analysis sample and the separate fault-profile replay.</p>
 
     <h3>Ingestion count check</h3>
     <table>
@@ -148,7 +149,7 @@
     <h3>What would change for a live Hajj deployment?</h3>
     <p>Use a replayable broker or durable queue ahead of the database, with consumer checkpoints and idempotent writes. A direct WebSocket reconnect can resume receiving data, while a replayable queue lets us recover events missed during outages. Partition retained raw data by date, run incremental cleaning jobs, and monitor lag, queue depth, rejection rates and gaps per tracker.</p>
     <p>Use UTC device event time in production and track clock quality separately. Keep a configurable lateness window for provisional results and reprocess affected trips when valid readings arrive later. The simulator run factor is needed for coursework; a real deployment would derive journey and dwell durations directly from validated event time.</p>
-    <p class="note"><strong>Remaining evidence.</strong> Capture the instructor’s shared feed from start to finish, regenerate the counts and analysis, and repeat the benchmark on that dataset before submitting final results.</p>
+    <p class="note"><strong>Shared-feed evidence unavailable.</strong> This submission includes a full local rehearsal and local analysis. If the shared feed becomes available, collect it from start to finish in the separate database and regenerate the counts, quality checks, speed analysis and benchmark.</p>
   </main>
   <footer><span>Hajj Fleet Pulse</span><span>4 / 4</span></footer>
 </article>

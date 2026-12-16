@@ -1,6 +1,6 @@
 # Ten-minute project demo
 
-Use the prepared local database for the demo. Keep the report, ER diagram, and a PowerShell terminal open. Run `docker compose ps` before presenting. Identify the results as local evidence. Update the report tables before presenting results from a shared capture.
+Use the prepared local database for the demo. Keep the report, ER diagram, and a PowerShell terminal open. Run `docker compose ps` before presenting. Open by stating that the shared simulator access details were unavailable when the submission was prepared. The demo uses local data and the fault-profile replay.
 
 | Time | Show | Explain |
 |---|---|---|
