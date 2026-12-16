@@ -52,13 +52,18 @@ With both Compose services running, use PowerShell from the project root:
 python -m venv .venv  # first setup only
 .\.venv\Scripts\python -m pip install -r ingest/requirements.txt
 Get-Content -Raw sql/ddl/01_raw_positions.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+Get-Content -Raw sql/ddl/02_sim_status.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
 .\.venv\Scripts\python ingest/positions.py --seconds 10
 docker compose exec -T db psql -U student -d transit -c "SELECT batch_id, row_count, loaded_at FROM raw.load_audit ORDER BY batch_id DESC LIMIT 10;"
 ```
 
-Each position in a frame becomes one row in `raw.position`, including its original JSON fields in `payload`. The script groups about one second of readings into a batch. Each batch and its audit entry commit in one database transaction. Set `DATABASE_URL` if you use a different database port. This local sampling step leaves `run_no` empty until simulator status tracking is implemented.
+Each position in a frame becomes one row in `raw.position`, including its original JSON fields in `payload`. The script groups about one second of readings into a batch. Each batch and its audit entry commit in one database transaction. Set `DATABASE_URL` if you use a different database port.
 
-The team used Codex to configure Docker, implement the raw tables and local Python consumer, and verify the batch counts against PostgreSQL.
+At startup and every minute during capture, the consumer saves the local simulator's status in `raw.sim_status`. Each position uses the latest observed run start at or before its device time (`dt`). When a new run is first observed, the consumer also corrects positions already saved for that window. A missing device time or a time before the first known window leaves the run unknown. Keep one simulator's history per database.
+
+Query `raw.position_clock` to see the device timestamp in milliseconds alongside the simulated timestamp. The conversion uses the matched window's start and speed factor. For example, at 10×, two real seconds since the start correspond to twenty simulated seconds.
+
+The team used Codex to configure Docker, implement the raw tables and local Python consumer, and verify batch counts, run assignment and simulated timestamps against PostgreSQL.
 
 ## Simulator settings
 
