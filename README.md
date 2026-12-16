@@ -112,6 +112,18 @@ Get-Content -Raw sql/analytics/01_ingestion_rate.sql |
 
 Sum the committed batch counts by database load minute. The estimate uses the latest observed active fleet size for each part of the minute at one reading per bus per five seconds. Partial minutes use the seconds inside the capture window. Minutes with no committed batches still show zero, and minutes without full status coverage leave the estimate blank. The estimate can differ from received rows because the active fleet can change between status polls.
 
+## Clean GPS readings
+
+After building the normalized reference model and capturing readings, run the cleaning DDL and transform.
+
+```powershell
+Get-Content -Raw sql/ddl/06_position_quality.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+Get-Content -Raw sql/transform/03_clean_positions.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+docker compose exec -T db psql -U student -d transit -c "SELECT * FROM dq.summary ORDER BY ingest_hour, reason;"
+```
+
+The transform rebuilds `silver.position` and `dq.rejected_position` together from the historical raw readings. Each reading has one outcome and each rejected reading has one primary reason. Missing or invalid values and unknown buses or runs are screened first. Among the remaining rows for the same bus and device time, the earliest raw row wins. An identical JSON payload is an exact duplicate. A different payload at the same device time is a repeated timestamp. Accepted rows have a simulation timestamp and a WGS84 point.
+
 ## Simulator settings
 
 The defaults suit the project: 10× simulated speed and one report per bus every 5 seconds on average. You can change settings in a `.env` file next to `docker-compose.yml`, then run `docker compose up -d` again:
