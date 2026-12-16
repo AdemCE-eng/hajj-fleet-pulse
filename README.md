@@ -44,6 +44,22 @@ The `data/` folder is mounted read-only in the database container at `/data`, so
 
 Stop everything with `docker compose down`. Add `-v` to also delete the database volume and start from an empty database next time.
 
+## Capture a local GPS sample
+
+With both Compose services running, use PowerShell from the project root:
+
+```powershell
+python -m venv .venv  # first setup only
+.\.venv\Scripts\python -m pip install -r ingest/requirements.txt
+Get-Content -Raw sql/ddl/01_raw_positions.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+.\.venv\Scripts\python ingest/positions.py --seconds 10
+docker compose exec -T db psql -U student -d transit -c "SELECT batch_id, row_count, loaded_at FROM raw.load_audit ORDER BY batch_id DESC LIMIT 10;"
+```
+
+Each position in a frame becomes one row in `raw.position`, including its original JSON fields in `payload`. The script groups about one second of readings into a batch. Each batch and its audit entry commit in one database transaction. Set `DATABASE_URL` if you use a different database port. This local sampling step leaves `run_no` empty until simulator status tracking is implemented.
+
+The team used Codex to configure Docker, implement the raw tables and local Python consumer, and verify the batch counts against PostgreSQL.
+
 ## Simulator settings
 
 The defaults suit the project: 10× simulated speed and one report per bus every 5 seconds on average. You can change settings in a `.env` file next to `docker-compose.yml`, then run `docker compose up -d` again:
