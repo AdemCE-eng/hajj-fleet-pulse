@@ -131,6 +131,18 @@ The transform rebuilds `silver.position` and `dq.rejected_position` together fro
 
 The [local data quality report](docs/data-quality-report.md) compares these rules with the simulator's fault log.
 
+## Build MobilityDB trajectories
+
+After cleaning the GPS readings, build one trajectory per bus and simulator run.
+
+```powershell
+Get-Content -Raw sql/ddl/07_bus_trajectories.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+Get-Content -Raw sql/transform/04_build_trajectories.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+docker compose exec -T db psql -U student -d transit -c "SELECT b_id, run_no, sample_count, numsequences(traj), length(traj) AS meters FROM mob.bus_run LIMIT 10;"
+```
+
+The loader projects GPS points to UTM zone 37N (EPSG:32637), orders them by simulated time and rebuilds `mob.bus_run` in one transaction. A gap above 30 seconds on the wall clock splits the trajectory into sequences. This threshold is six times the five-second mean reporting interval. At 10× speed it corresponds to five simulated minutes. Length sums the observed segments and excludes the straight line across each split. A single reading remains a valid trajectory with zero measured distance. `sample_count` counts the source readings, including points MobilityDB can simplify.
+
 ## Simulator settings
 
 The defaults suit the project: 10× simulated speed and one report per bus every 5 seconds on average. You can change settings in a `.env` file next to `docker-compose.yml`, then run `docker compose up -d` again:
