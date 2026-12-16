@@ -107,7 +107,13 @@ Your local simulator sends clean data by default. To practise the data-quality m
 SIM_CONFIG_FILE=/config/course.json docker compose up -d sim
 ```
 
-The graded ingestion run uses your instructor's shared simulator, with its own fault settings. Your instructor gives you its URL and access token. Pass the token as `?token=<token>` on the WebSocket URL or as an `Authorization: Bearer <token>` header. The shared instance is read-only: `PUT /config` and `/simulator/*` return `403` there.
+The graded ingestion run uses your instructor's shared simulator, with its own fault settings. Use a separate database for that run so local test data and clock metadata do not mix with graded data. Apply the raw SQL files to that database and set `DATABASE_URL` to its connection string. Set `SIM_API_TOKEN` in the process environment, then start the consumer before the instructor begins the feed.
+
+```powershell
+.\.venv\Scripts\python ingest/positions.py --continuous --sim-url https://your-course-simulator
+```
+
+Use the HTTP(S) base URL supplied by your instructor. The consumer sends the token in the Authorization header for both status requests and the WebSocket. When the status first reports that a run has ended, the consumer logs it and keeps listening for late readings. Press Ctrl+C after the feed has drained. The shared instance is read-only and returns `403` for configuration and simulator control requests.
 
 ## Troubleshooting
 

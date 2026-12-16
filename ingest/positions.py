@@ -1,4 +1,4 @@
-"""Capture a bounded sample from the local simulator into PostgreSQL."""
+"""Capture simulator GPS readings into PostgreSQL."""
 import argparse
 import json
 import logging
@@ -6,7 +6,8 @@ import os
 from contextlib import ExitStack
 from time import monotonic, sleep
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.parse import urlsplit, urlunsplit
+from urllib.request import Request, urlopen
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -14,8 +15,8 @@ from websockets.exceptions import ConnectionClosed, InvalidHandshake
 from websockets.sync.client import connect
 
 
-def poll_status(db, status_url="http://127.0.0.1:8080/status"):
-    with urlopen(status_url, timeout=3) as response:
+def poll_status(db, status_url, headers):
+    with urlopen(Request(status_url, headers=headers), timeout=3) as response:
         status = json.load(response)
     start = status["windowStart"]
     with db.transaction(), db.cursor() as cursor:
@@ -35,6 +36,7 @@ def poll_status(db, status_url="http://127.0.0.1:8080/status"):
                                      WHERE s.window_start > %s AND s.window_start <= dt)""",
                 (status["runs"], start, status["runs"], start),
             )
+    return status
 
 
 def save_batch(db, records):
@@ -62,19 +64,23 @@ def save_batch(db, records):
     print(f"Batch {batch_id}: saved {len(records)} positions", flush=True)
 
 
-def capture(db, seconds, ws_url="ws://127.0.0.1:8080/ws/positions",
-            status_url="http://127.0.0.1:8080/status"):
+def capture(db, seconds, ws_url, status_url, headers):
     records = []
-    end = monotonic() + seconds
+    end = float("inf") if seconds is None else monotonic() + seconds
     next_poll = retry_at = monotonic()
     flush_at = min(next_poll + 1, end)
     retry_delay = 1
     socket = None
+    last_finished_run = None
     with ExitStack() as connection:
         while monotonic() < end:
             if monotonic() >= next_poll:
                 try:
-                    poll_status(db, status_url)
+                    status = poll_status(db, status_url, headers)
+                    if status.get("finished") and status["runs"] != last_finished_run:
+                        logging.info("Simulator run %s finished. Listening for late readings.",
+                                     status["runs"])
+                        last_finished_run = status["runs"]
                     next_poll = monotonic() + 60
                 except (URLError, TimeoutError) as error:
                     logging.warning("Status unavailable: %s. Retrying in 5 seconds.", error)
@@ -94,7 +100,8 @@ def capture(db, seconds, ws_url="ws://127.0.0.1:8080/ws/positions",
                     continue
                 try:
                     socket = connection.enter_context(
-                        connect(ws_url, open_timeout=min(5, end - now), close_timeout=1)
+                        connect(ws_url, additional_headers=headers,
+                                open_timeout=min(5, end - now), close_timeout=1)
                     )
                 except (OSError, TimeoutError, InvalidHandshake) as error:
                     logging.warning("WebSocket connection failed (%s). Retrying in %s seconds.",
@@ -135,14 +142,26 @@ def capture(db, seconds, ws_url="ws://127.0.0.1:8080/ws/positions",
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seconds", type=int, default=10)
+    duration = parser.add_mutually_exclusive_group()
+    duration.add_argument("--seconds", type=int, default=10)
+    duration.add_argument("--continuous", action="store_true")
+    parser.add_argument("--sim-url", default="http://127.0.0.1:8080")
     args = parser.parse_args()
     if args.seconds <= 0:
         parser.error("--seconds must be positive")
+    origin = urlsplit(args.sim_url.rstrip("/"))
+    if (origin.scheme not in ("http", "https") or not origin.hostname
+            or origin.username or origin.query or origin.fragment):
+        parser.error("--sim-url must be an HTTP(S) base URL without credentials, query or fragment")
+    ws_scheme = "wss" if origin.scheme == "https" else "ws"
+    ws_url = urlunsplit((ws_scheme, origin.netloc, origin.path + "/ws/positions", "", ""))
+    status_url = urlunsplit((origin.scheme, origin.netloc, origin.path + "/status", "", ""))
+    token = os.getenv("SIM_API_TOKEN")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
     dsn = os.getenv("DATABASE_URL", "postgresql://student:student@127.0.0.1:5433/transit")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
         with psycopg.connect(dsn) as db:
-            capture(db, args.seconds)
+            capture(db, None if args.continuous else args.seconds, ws_url, status_url, headers)
     except KeyboardInterrupt:
         logging.info("Capture interrupted")
