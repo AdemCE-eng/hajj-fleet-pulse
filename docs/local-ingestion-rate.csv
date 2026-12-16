@@ -1,0 +1,3 @@
+minute_start,covered_start,covered_end,covered_seconds,status_seconds,avg_active_buses,batches,received_rows,expected_rows,row_difference
+2026-12-16 14:22:00+00,2026-12-16 14:22:47.526813+00,2026-12-16 14:23:00+00,12.473187,12.473187,333.0,12,741,830.7,-89.7
+2026-12-16 14:23:00+00,2026-12-16 14:23:00+00,2026-12-16 14:23:51+00,51.000000,51.000000,318.9,50,1919,3253.1,-1334.1

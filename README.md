@@ -87,6 +87,20 @@ The loader reads up to 5,000 assignments per page and writes `ref.bus_plan` afte
 
 The team used Codex to configure Docker, implement ingestion and reference loading, and verify batch counts, simulated timestamps and the imported reference data against PostgreSQL.
 
+## Report ingestion counts
+
+Use the actual start and end of the capture, with a time zone offset. The following PowerShell example reproduces the [local sample report](docs/local-ingestion-rate.csv).
+
+```powershell
+$reportStart = '2026-12-16 14:22:47.526813+00'
+$reportEnd = '2026-12-16 14:23:51+00'
+Get-Content -Raw sql/analytics/01_ingestion_rate.sql |
+    docker compose exec -T db psql -X --csv -v ON_ERROR_STOP=1 -U student -d transit `
+        -v "capture_start=$reportStart" -v "capture_end=$reportEnd"
+```
+
+Sum the committed batch counts by database load minute. The estimate uses the latest observed active fleet size for each part of the minute at one reading per bus per five seconds. Partial minutes use the seconds inside the capture window. Minutes with no committed batches still show zero, and minutes without full status coverage leave the estimate blank. The estimate can differ from received rows because the active fleet can change between status polls.
+
 ## Simulator settings
 
 The defaults suit the project: 10× simulated speed and one report per bus every 5 seconds on average. You can change settings in a `.env` file next to `docker-compose.yml`, then run `docker compose up -d` again:
