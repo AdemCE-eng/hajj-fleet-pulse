@@ -76,6 +76,15 @@ Get-Content -Raw sql/transform/01_load_reference_sources.sql | docker compose ex
 
 The loader copies the course CSVs into temporary tables, converts WKT to PostGIS geometries with SRID 4326, and saves the results in `ref.source_plan` and `ref.source_bus`. Empty geometries stay null. Drop-off polygons use a common MultiPolygon type. Loading the same course files again skips IDs already present. These source tables preserve the CSV layout for the later relational model.
 
+After loading the CSVs, import the simulator's bus-to-plan assignments.
+
+```powershell
+Get-Content -Raw sql/ddl/04_bus_plan.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+.\.venv\Scripts\python ingest/bus_plans.py
+```
+
+The loader reads up to 5,000 assignments per page and writes `ref.bus_plan` after all pages have been read. Rerunning it updates assignments for bus IDs returned by the API. Join GPS readings to this table on `b_id`, then join to the source plans on `plan_id`. Use `--page-size 500` to exercise pagination locally. For an authenticated simulator, set `SIM_API_TOKEN` in the process environment and pass its HTTP base URL with `--sim-url`.
+
 The team used Codex to configure Docker, implement ingestion and reference loading, and verify batch counts, simulated timestamps and the imported reference data against PostgreSQL.
 
 ## Simulator settings
