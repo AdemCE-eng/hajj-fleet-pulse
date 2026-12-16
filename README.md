@@ -157,6 +157,17 @@ Each trajectory is compared with the zones assigned to its plan. In UTM metres, 
 
 Parking roles can share the same zone and therefore the same observed periods. Preserve the roles when analysing departure and return. Count coincident periods once when reporting total parking dwell.
 
+## Analyze bus and plan speed
+
+After rebuilding trajectories and zone visits, install the speed views.
+
+```powershell
+Get-Content -Raw sql/analytics/02_bus_and_plan_speed.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+docker compose exec -T db psql -U student -d transit -c "SELECT * FROM mob.slowest_plan_speed ORDER BY run_no, speed_rank;"
+```
+
+`mob.bus_speed` gives distance in metres and time-weighted average speed in km/h. A track with no measured time interval has a null average speed. `mob.plan_speed` averages the available bus speeds per plan and run. `mob.slowest_plan_speed` ranks five plans per run and sums measured dwell per zone type. Overlapping visits of the same type for a bus count once, including shared departure and return parking. Different zone types can overlap, so their durations should be read separately. See the [local sample analysis](docs/local-speed-analysis.md) for an example.
+
 ## Simulator settings
 
 The defaults suit the project: 10× simulated speed and one report per bus every 5 seconds on average. You can change settings in a `.env` file next to `docker-compose.yml`, then run `docker compose up -d` again:
