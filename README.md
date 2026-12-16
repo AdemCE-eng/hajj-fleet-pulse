@@ -63,6 +63,8 @@ At startup and every minute during capture, the consumer saves the local simulat
 
 Query `raw.position_clock` to see the device timestamp in milliseconds alongside the simulated timestamp. The conversion uses the matched window's start and speed factor. For example, at 10×, two real seconds since the start correspond to twenty simulated seconds.
 
+If the WebSocket disconnects, the consumer writes the readings already buffered and logs the interruption with a timestamp. It retries after 1, 2, 4 seconds and so on, up to 30 seconds between attempts. Receiving a frame resets the delay. Reconnection resumes the live stream, so readings sent while disconnected may be missing.
+
 The team used Codex to configure Docker, implement the raw tables and local Python consumer, and verify batch counts, run assignment and simulated timestamps against PostgreSQL.
 
 ## Simulator settings

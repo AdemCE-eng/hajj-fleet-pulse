@@ -3,18 +3,19 @@ import argparse
 import json
 import logging
 import os
-from time import monotonic
+from contextlib import ExitStack
+from time import monotonic, sleep
 from urllib.error import URLError
 from urllib.request import urlopen
 
 import psycopg
 from psycopg.types.json import Jsonb
-from websockets.exceptions import ConnectionClosed
+from websockets.exceptions import ConnectionClosed, InvalidHandshake
 from websockets.sync.client import connect
 
 
-def poll_status(db):
-    with urlopen("http://127.0.0.1:8080/status", timeout=3) as response:
+def poll_status(db, status_url="http://127.0.0.1:8080/status"):
+    with urlopen(status_url, timeout=3) as response:
         status = json.load(response)
     start = status["windowStart"]
     with db.transaction(), db.cursor() as cursor:
@@ -61,33 +62,73 @@ def save_batch(db, records):
     print(f"Batch {batch_id}: saved {len(records)} positions", flush=True)
 
 
-def capture(db, socket, seconds):
+def capture(db, seconds, ws_url="ws://127.0.0.1:8080/ws/positions",
+            status_url="http://127.0.0.1:8080/status"):
     records = []
     end = monotonic() + seconds
-    next_poll = monotonic()
-    flush_at = min(monotonic() + 1, end)
-    while monotonic() < end:
-        if monotonic() >= next_poll:
-            try:
-                poll_status(db)
-                next_poll += 60
-            except (URLError, TimeoutError) as error:
-                logging.warning("Status unavailable: %s. Retrying in 5 seconds.", error)
-                next_poll = monotonic() + 5
-        try:
-            frame = json.loads(socket.recv(timeout=max(0, flush_at - monotonic())))
-            records.extend(frame["positions"].values())
-        except TimeoutError:
-            pass
-        except (KeyboardInterrupt, ConnectionClosed):
-            if records:
-                save_batch(db, records)
-            raise
-        if monotonic() >= flush_at:
-            if records:
+    next_poll = retry_at = monotonic()
+    flush_at = min(next_poll + 1, end)
+    retry_delay = 1
+    socket = None
+    with ExitStack() as connection:
+        while monotonic() < end:
+            if monotonic() >= next_poll:
+                try:
+                    poll_status(db, status_url)
+                    next_poll = monotonic() + 60
+                except (URLError, TimeoutError) as error:
+                    logging.warning("Status unavailable: %s. Retrying in 5 seconds.", error)
+                    next_poll = monotonic() + 5
+
+            if monotonic() >= flush_at and records:
                 save_batch(db, records)
                 records.clear()
-            flush_at = min(monotonic() + 1, end)
+                flush_at = min(monotonic() + 1, end)
+
+            if socket is None:
+                now = monotonic()
+                if now >= end:
+                    break
+                if now < retry_at:
+                    sleep(max(0, min(retry_at, next_poll, end) - now))
+                    continue
+                try:
+                    socket = connection.enter_context(
+                        connect(ws_url, open_timeout=min(5, end - now), close_timeout=1)
+                    )
+                except (OSError, TimeoutError, InvalidHandshake) as error:
+                    logging.warning("WebSocket connection failed (%s). Retrying in %s seconds.",
+                                    type(error).__name__, retry_delay)
+                    retry_at = monotonic() + retry_delay
+                    retry_delay = min(retry_delay * 2, 30)
+                    continue
+                logging.info("WebSocket connected")
+
+            wake_at = min(flush_at if records else end, next_poll, end)
+            try:
+                frame = json.loads(socket.recv(timeout=max(0, wake_at - monotonic())))
+            except TimeoutError:
+                continue
+            except KeyboardInterrupt:
+                logging.info("Capture interrupted")
+                break
+            except ConnectionClosed as error:
+                logging.warning("WebSocket disconnected (%s). Retrying in %s seconds.",
+                                error, retry_delay)
+                connection.close()
+                socket = None
+                if records:
+                    save_batch(db, records)
+                    records.clear()
+                retry_at = monotonic() + retry_delay
+                retry_delay = min(retry_delay * 2, 30)
+                continue
+
+            retry_delay = 1
+            positions = frame["positions"]
+            if positions and not records:
+                flush_at = min(monotonic() + 1, end)
+            records.extend(positions.values())
     if records:
         save_batch(db, records)
 
@@ -99,5 +140,9 @@ if __name__ == "__main__":
     if args.seconds <= 0:
         parser.error("--seconds must be positive")
     dsn = os.getenv("DATABASE_URL", "postgresql://student:student@127.0.0.1:5433/transit")
-    with psycopg.connect(dsn) as db, connect("ws://127.0.0.1:8080/ws/positions") as socket:
-        capture(db, socket, args.seconds)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    try:
+        with psycopg.connect(dsn) as db:
+            capture(db, args.seconds)
+    except KeyboardInterrupt:
+        logging.info("Capture interrupted")
