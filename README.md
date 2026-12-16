@@ -85,7 +85,7 @@ Get-Content -Raw sql/ddl/04_bus_plan.sql | docker compose exec -T db psql -v ON_
 
 The loader reads up to 5,000 assignments per page and writes `ref.bus_plan` after all pages have been read. Rerunning it updates assignments for bus IDs returned by the API. Join GPS readings to this table on `b_id`, then join to the source plans on `plan_id`. Use `--page-size 500` to exercise pagination locally. For an authenticated simulator, set `SIM_API_TOKEN` in the process environment and pass its HTTP base URL with `--sim-url`.
 
-The team used Codex to configure Docker, implement ingestion and reference loading, and verify batch counts, simulated timestamps and the imported reference data against PostgreSQL.
+The team used Codex to configure Docker, implement and test the data pipeline, compare simulator faults and query plans, and prepare the report and demo materials.
 
 ## Build the normalized reference model
 
@@ -178,6 +178,10 @@ Get-Content -Raw sql/analytics/03_index_benchmark.sql |
 ```
 
 It copies the cleaned positions without indexes, picks a bus and gate once, and holds both inputs fixed for the comparison. Each condition uses `EXPLAIN (ANALYZE, BUFFERS)` with one warm-up followed by five timed executions. The test schema is rolled back. The [local benchmark results](docs/local-index-benchmark.md) include plans, timings, buffer use and index costs.
+
+## Report and demo
+
+The [four-page report PDF](docs/report.pdf) summarizes the architecture, reference model, data quality, speed analysis and index benchmark. Its editable [HTML source](docs/report.html) prints on A4. The [ten-minute demo guide](docs/demo.md) includes timings and read-only queries. The report treats the shared instructor capture as pending and labels the results as local.
 
 ## Simulator settings
 

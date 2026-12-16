@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Hajj Fleet Pulse | Engineering report</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 14mm; }
+  * { box-sizing: border-box; }
+  html { background: #edf2f1; }
+  body { margin: 0 auto; color: #152b30; font: 10.5pt/1.45 "Aptos", "Segoe UI", sans-serif; }
+  .page { min-height: 252mm; padding: 0; display: flex; flex-direction: column; }
+  .page + .page { break-before: page; }
+  .masthead, footer { display: flex; justify-content: space-between; color: #415b60; font-size: 9pt; }
+  .masthead { border-top: 3px solid #007e70; padding-top: 3mm; margin-bottom: 8mm; }
+  footer { margin-top: auto; padding-top: 3mm; border-top: 1px solid #b9ccc8; }
+  main { margin-bottom: 7mm; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 34pt; line-height: 1.1; letter-spacing: -1.2px; margin-bottom: 3mm; }
+  h2 { font-size: 26pt; line-height: 1.1; letter-spacing: -.5px; margin-bottom: 4mm; }
+  h3 { font-size: 13pt; margin: 5mm 0 1.5mm; }
+  p + p { margin-top: 2.5mm; }
+  .subtitle { font-size: 14pt; color: #415b60; }
+  .note { background: #e6f4ef; border-left: 3px solid #007e70; padding: 3mm 4mm; margin: 4mm 0; }
+  .flow { display: flex; align-items: stretch; margin: 3mm 0 0; gap: 1.4mm; }
+  .box { flex: 1; background: #edf5f4; padding: 2.7mm 1mm; text-align: center; font-size: 9pt; }
+  .box strong { display: block; font-size: 10pt; }
+  .flow i { color: #007e70; align-self: center; font-style: normal; }
+  .inputs { margin: 2mm 0 4mm; color: #415b60; font-size: 9pt; }
+  .lead { margin-bottom: 3mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 9.4pt; }
+  th, td { padding: 1.8mm 1.8mm; border-bottom: 1px solid #d6e4e0; vertical-align: top; }
+  th { color: #fff; background: #15565a; text-align: left; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #eff6f4; }
+  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .small { font-size: 9pt; color: #415b60; }
+  code { color: #174749; font: .91em "Cascadia Mono", Consolas, monospace; }
+  @media screen { body { max-width: 210mm; } .page { background: white; padding: 16mm; margin: 7mm 0; } }
+  @media print { html { background: white; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style>
+
+<article class="page">
+  <header class="masthead"><span>CEN2901 · Data Engineering</span><span>Engineering report</span></header>
+  <main>
+    <h1>Hajj Fleet Pulse</h1>
+    <p class="subtitle">From GPS readings to bus routes, zone visits and plan-level analysis</p>
+    <p class="note"><strong>Evidence scope.</strong> Findings use the local course simulator and a separate local fault-profile replay. The instructor’s full shared-feed capture and grading results are pending.</p>
+
+    <h3>Pipeline architecture</h3>
+    <div class="flow" aria-label="Architecture diagram">
+      <div class="box"><strong>Simulator</strong>GPS WebSocket</div><i>→</i>
+      <div class="box"><strong>Python</strong>Status &amp; batches</div><i>→</i>
+      <div class="box"><strong>Raw</strong>JSON &amp; audit</div><i>→</i>
+      <div class="box"><strong>Silver</strong>Validated points</div><i>→</i>
+      <div class="box"><strong>MobilityDB</strong>Tracks &amp; visits</div><i>→</i>
+      <div class="box"><strong>SQL</strong>Speed &amp; indexes</div>
+    </div>
+    <p class="inputs">The CSV files and paginated <code>/buses</code> API feed reference tables used to validate bus IDs and restrict each track to its own plan’s zones.</p>
+
+    <h3>Capture and recovery</h3>
+    <p>The ingester expands each frame’s position map into rows. It writes roughly one second of rows with PostgreSQL <code>COPY</code> and stores one audit row in the same transaction. The raw JSON remains available for replay and diagnosis. On a WebSocket interruption, the client saves buffered readings, logs the time, and retries after 1, 2, 4 seconds and so on up to 30 seconds. Readings sent during the interruption can be absent from the capture.</p>
+    <p>At startup and about once per minute, the client stores the simulator’s run number, start time and speed factor. Continuous mode stays connected after the end status so it can accept late records. The shared run needs its own database and the instructor’s URL, access token and start time.</p>
+
+    <h3>Ingestion count check</h3>
+    <table>
+      <thead><tr><th>UTC minute</th><th class="num">Seconds covered</th><th class="num">Batches</th><th class="num">Received</th><th class="num">Expected</th></tr></thead>
+      <tbody>
+        <tr><td>14:22</td><td class="num">12.47</td><td class="num">12</td><td class="num">741</td><td class="num">830.7</td></tr>
+        <tr><td>14:23</td><td class="num">51.00</td><td class="num">50</td><td class="num">1,919</td><td class="num">3,253.1</td></tr>
+      </tbody>
+    </table>
+    <p class="small">The 2,660 readings reconcile with the GPS table. Expected rows use the latest observed active-bus count for each covered interval and one reading per bus per five seconds. Changes between polls make this an estimate.</p>
+  </main>
+  <footer><span>Hajj Fleet Pulse</span><span>1 / 4</span></footer>
+</article>
+
+<article class="page">
+  <header class="masthead"><span>CEN2901 · Data Engineering</span><span>Reference data and quality</span></header>
+  <main>
+    <h2>Reference data and quality</h2>
+    <p class="lead">The reference model separates reusable facts and enforces their relationships with primary keys, foreign keys and checks.</p>
+    <table>
+      <thead><tr><th>Relationship</th><th>Design decision</th></tr></thead>
+      <tbody>
+        <tr><td>Company → Office → Plan</td><td>Office number is unique within a company. Plan type and transport type have their own lookup tables.</td></tr>
+        <tr><td>Carrier → Bus → Assignment ← Plan</td><td>The bus keeps its service company and carrier. The assignment maps the simulator bus ID to a plan, including simulated buses without physical fleet details.</td></tr>
+        <tr><td>Plan → Plan zone ← Zone</td><td>A plan has at most one zone per role. Zone kind, name, geometry and stop point identify a shared zone. The load links 57 zones to 57 plans through 284 roles. One plan has no entrance geometry.</td></tr>
+      </tbody>
+    </table>
+    <p class="small">The complete entity-relationship diagram is in <code>docs/reference-erd.md</code>.</p>
+
+    <h3>Screening rules and fault replay</h3>
+    <p>Raw records go to <code>silver.position</code> or receive one primary rejection reason in <code>dq.rejected_position</code>. The rules check missing fields, coordinates, unknown buses, duplicate payloads or timestamps, clock skew, late records, arrival order, and isolated GPS jumps. Quality counts are available per hour and reason.</p>
+    <p>The local fault-profile replay emitted 53,687 records. It accepted 52,051 and rejected 1,636. The replay fed the simulator engine’s output into the raw loader and compared outcomes with the injector’s log.</p>
+    <table>
+      <thead><tr><th>Fault</th><th class="num">Observable</th><th class="num">Same rejection reason</th><th>Fault</th><th class="num">Observable</th><th class="num">Same rejection reason</th></tr></thead>
+      <tbody>
+        <tr><td>Duplicates</td><td class="num">549</td><td class="num">546</td><td>Missing field</td><td class="num">104</td><td class="num">104</td></tr>
+        <tr><td>Out of order</td><td class="num">551</td><td class="num">515</td><td>Zero coordinates</td><td class="num">54</td><td class="num">54</td></tr>
+        <tr><td>Late arrival</td><td class="num">105</td><td class="num">103</td><td>Unknown bus</td><td class="num">63</td><td class="num">62</td></tr>
+        <tr><td>GPS jump</td><td class="num">121</td><td class="num">103</td><td>Clock skew (buses)</td><td class="num">5</td><td class="num">5</td></tr>
+      </tbody>
+    </table>
+    <p>Faults can overlap, and the first applicable rule determines the reported reason. Some injected delays never reverse the observed order. The jump check needs a point on each side, so it can miss endpoint jumps and consecutive bad points. Dropouts remove readings before ingestion.</p>
+  </main>
+  <footer><span>Hajj Fleet Pulse</span><span>2 / 4</span></footer>
+</article>
+
+<article class="page">
+  <header class="masthead"><span>CEN2901 · Data Engineering</span><span>Trajectories and speed</span></header>
+  <main>
+    <h2>Trajectories and speed</h2>
+    <h3>From device time to observed trips</h3>
+    <p>Each point belongs to the latest run starting at or before its device timestamp. Its simulated timestamp is <code>windowStart + (dt − windowStart) × speedFactor</code>. At 10×, two seconds of device time map to twenty simulated seconds. We use wall time to flag arrival delays and simulated time to measure driving speed and dwell.</p>
+    <p>We project points to UTM zone 37N (EPSG:32637) and order them into one trajectory per bus and run. Gaps over 30 real seconds split the trajectory, so distance and dwell skip missing segments. Each trajectory is intersected with its plan’s zones using a 30 m buffer and a 50 m stop-point buffer where a stop is outside the mapped zone. A visit can be partial when recording starts or ends inside it.</p>
+
+    <h3>Five slowest plans in local run 1</h3>
+    <p>We measured speed for 1,479 of 1,892 bus trajectories. A bus speed uses MobilityDB’s time-weighted average. The plan mean weights each bus with measurable speed equally. The table identifies each plan by its UUID suffix.</p>
+    <table>
+      <thead><tr><th>Plan suffix</th><th>Office / Pickup</th><th class="num">Buses</th><th class="num">Mean km/h</th><th class="num">Observed bus-min</th><th>Longest observed zone dwell</th></tr></thead>
+      <tbody>
+        <tr><td><code>cd8a255e</code></td><td>116 / C-001</td><td class="num">1</td><td class="num">11.84</td><td class="num">0.33</td><td>None observed</td></tr>
+        <tr><td><code>85f0b078</code></td><td>116 / C-001</td><td class="num">2</td><td class="num">11.98</td><td class="num">1.00</td><td>Entrance · 0.06 min</td></tr>
+        <tr><td><code>669f64f1</code></td><td>148 / C-042</td><td class="num">15</td><td class="num">16.73</td><td class="num">22.00</td><td>None observed</td></tr>
+        <tr><td><code>e34d456a</code></td><td>148 / C-042</td><td class="num">48</td><td class="num">18.05</td><td class="num">49.17</td><td>Entrance · 13.99 min</td></tr>
+        <tr><td><code>6e411702</code></td><td>148 / C-042</td><td class="num">15</td><td class="num">19.15</td><td class="num">13.67</td><td>Drop-off · 1.34 min</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Plan <code>e34d456a</code> spent about 28% of observed bus-time at the entrance. That is the first location to examine on the full capture. The first three plans have too little coverage or too little observed dwell to attribute their lower speeds to a location.</p>
+  </main>
+  <footer><span>Hajj Fleet Pulse</span><span>3 / 4</span></footer>
+</article>
+
+<article class="page">
+  <header class="masthead"><span>CEN2901 · Data Engineering</span><span>Performance and reflection</span></header>
+  <main>
+    <h2>Performance and reflection</h2>
+    <p>We copied 6,330 cleaned positions into a table with no indexes. The source table had three constraint-backed B-trees. Each test held its inputs fixed, ran one warm-up, and measured five runs with <code>EXPLAIN (ANALYZE, BUFFERS)</code>. The schema and its test indexes were rolled back.</p>
+    <table>
+      <thead><tr><th>Query</th><th>Plan before → after</th><th class="num">Median ms</th><th class="num">Shared hits</th><th class="num">Build ms</th><th class="num">KiB</th></tr></thead>
+      <tbody>
+        <tr><td>One bus and run</td><td>Seq scan + sort → Index scan</td><td class="num">0.222 → 0.018</td><td class="num">128 → 3</td><td class="num">3.450</td><td class="num">272</td></tr>
+        <tr><td>Buses within 200 m</td><td>Seq scan + sort → GiST bitmap index and heap scans + sort</td><td class="num">5.401 → 0.077</td><td class="num">128 → 24</td><td class="num">10.539</td><td class="num">248</td></tr>
+        <tr><td>Reports faster than 5 km/h</td><td>Seq scan + aggregate both times</td><td class="num">1.068 → 1.166</td><td class="num">128 → 128</td><td class="num">1.939</td><td class="num">160</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Median shared reads were zero in every condition. The timings describe a warm local sample.</p>
+    <p>The composite B-tree locates a bus and run and returns rows in time order. The GiST index searches the same projected geometry used by the distance predicate. The speed predicate matches 97.7% of rows, so PostgreSQL chooses a sequential scan. Indexes require storage and maintenance on inserts, and the expression index computes a projection during writes to the indexed table.</p>
+
+    <h3>What would change for a live Hajj deployment?</h3>
+    <p>Use a replayable broker or durable queue ahead of the database, with consumer checkpoints and idempotent writes. A direct WebSocket reconnect can resume receiving data, while a replayable queue lets us recover events missed during outages. Partition retained raw data by date, run incremental cleaning jobs, and monitor lag, queue depth, rejection rates and gaps per tracker.</p>
+    <p>Use UTC device event time in production and track clock quality separately. Keep a configurable lateness window for provisional results and reprocess affected trips when valid readings arrive later. The simulator run factor is needed for coursework; a real deployment would derive journey and dwell durations directly from validated event time.</p>
+    <p class="note"><strong>Remaining evidence.</strong> Capture the instructor’s shared feed from start to finish, regenerate the counts and analysis, and repeat the benchmark on that dataset before submitting final results.</p>
+  </main>
+  <footer><span>Hajj Fleet Pulse</span><span>4 / 4</span></footer>
+</article>
+</html>
