@@ -1,0 +1,6 @@
+BEGIN;
+
+REFRESH MATERIALIZED VIEW mob.zone_metric;
+REFRESH MATERIALIZED VIEW mob.zone_visit;
+
+COMMIT;

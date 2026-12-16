@@ -143,6 +143,20 @@ docker compose exec -T db psql -U student -d transit -c "SELECT b_id, run_no, sa
 
 The loader projects GPS points to UTM zone 37N (EPSG:32637), orders them by simulated time and rebuilds `mob.bus_run` in one transaction. A gap above 30 seconds on the wall clock splits the trajectory into sequences. This threshold is six times the five-second mean reporting interval. At 10× speed it corresponds to five simulated minutes. Length sums the observed segments and excludes the straight line across each split. A single reading remains a valid trajectory with zero measured distance. `sample_count` counts the source readings, including points MobilityDB can simplify.
 
+## Calculate zone visits
+
+After loading the reference model and building the trajectories, create and refresh the visit views.
+
+```powershell
+Get-Content -Raw sql/ddl/08_zone_visits.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+Get-Content -Raw sql/transform/05_build_zone_visits.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
+docker compose exec -T db psql -U student -d transit -c "SELECT b_id, role, enter_ts, exit_ts, dwell FROM mob.zone_visit ORDER BY b_id, enter_ts LIMIT 10;"
+```
+
+Each trajectory is compared with the zones assigned to its plan. In UTM metres, the visit area includes a 30 m buffer around the mapped zone and a 50 m buffer around its stop point when that point falls outside the mapped zone. Each row gives the start, end and duration of one observed period inside the visit area, in simulated time. If tracking begins or ends inside a zone, the record can be a partial visit. A single observation inside a zone has zero measured dwell. GPS gaps remain gaps in the visits.
+
+Parking roles can share the same zone and therefore the same observed periods. Preserve the roles when analysing departure and return. Count coincident periods once when reporting total parking dwell.
+
 ## Simulator settings
 
 The defaults suit the project: 10× simulated speed and one report per bus every 5 seconds on average. You can change settings in a `.env` file next to `docker-compose.yml`, then run `docker compose up -d` again:
