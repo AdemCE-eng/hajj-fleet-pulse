@@ -1,156 +1,171 @@
 <!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<title>Hajj Fleet Pulse | Engineering report</title>
+<html lang="en"><head><meta charset="utf-8"><title>Hajj Fleet Pulse | Engineering report</title>
 <style>
-  @page { size: A4; margin: 16mm 16mm 14mm; }
-  * { box-sizing: border-box; }
-  html { background: #edf2f1; }
-  body { margin: 0 auto; color: #152b30; font: 10.5pt/1.45 "Aptos", "Segoe UI", sans-serif; }
-  .page { min-height: 252mm; padding: 0; display: flex; flex-direction: column; }
-  .page + .page { break-before: page; }
-  .masthead, footer { display: flex; justify-content: space-between; color: #415b60; font-size: 9pt; }
-  .masthead { border-top: 3px solid #007e70; padding-top: 3mm; margin-bottom: 8mm; }
-  footer { margin-top: auto; padding-top: 3mm; border-top: 1px solid #b9ccc8; }
-  main { margin-bottom: 7mm; }
-  h1, h2, h3, p { margin: 0; }
-  h1 { font-size: 34pt; line-height: 1.1; letter-spacing: -1.2px; margin-bottom: 3mm; }
-  h2 { font-size: 26pt; line-height: 1.1; letter-spacing: -.5px; margin-bottom: 4mm; }
-  h3 { font-size: 13pt; margin: 5mm 0 1.5mm; }
-  p + p { margin-top: 2.5mm; }
-  .subtitle { font-size: 14pt; color: #415b60; }
-  .note { background: #e6f4ef; border-left: 3px solid #007e70; padding: 3mm 4mm; margin: 4mm 0; }
-  .flow { display: flex; align-items: stretch; margin: 3mm 0 0; gap: 1.4mm; }
-  .box { flex: 1; background: #edf5f4; padding: 2.7mm 1mm; text-align: center; font-size: 9pt; }
-  .box strong { display: block; font-size: 10pt; }
-  .flow i { color: #007e70; align-self: center; font-style: normal; }
-  .inputs { margin: 2mm 0 4mm; color: #415b60; font-size: 9pt; }
-  .lead { margin-bottom: 3mm; }
-  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 9.4pt; }
-  th, td { padding: 1.8mm 1.8mm; border-bottom: 1px solid #d6e4e0; vertical-align: top; }
-  th { color: #fff; background: #15565a; text-align: left; font-weight: 600; }
-  tbody tr:nth-child(even) { background: #eff6f4; }
-  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .small { font-size: 9pt; color: #415b60; }
-  code { color: #174749; font: .91em "Cascadia Mono", Consolas, monospace; }
-  @media screen { body { max-width: 210mm; } .page { background: white; padding: 16mm; margin: 7mm 0; } }
-  @media print { html { background: white; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
-</style>
+@page { size: A4; margin: 15mm 17mm 13mm; }
+* { box-sizing: border-box; }
+html { background: #E8EBEE; }
+body { margin: 0 auto; color: #1A242E; font: 10pt/1.42 Calibri, "Segoe UI", sans-serif; }
+.page { height: 266mm; display: flex; flex-direction: column; overflow: hidden; }
+.page + .page { break-before: page; }
+h1, h2, h3 { font-family: Cambria, Georgia, serif; margin: 0; color: #1A242E; }
+h1 { font-size: 30pt; line-height: 1.08; }
+h2 { font-size: 15pt; margin: 0 0 2.5mm; }
+h3 { font-size: 11.5pt; margin: 4mm 0 1.2mm; }
+p { margin: 0; } p + p { margin-top: 2mm; }
+.kicker { font-size: 9pt; letter-spacing: .16em; text-transform: uppercase; color: #A8782C; font-weight: 700; margin-bottom: 3mm; }
+.sub { font: 13pt/1.3 Cambria, Georgia, serif; color: #5B6773; margin: 2.5mm 0 5mm; }
+.team { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 10pt; }
+.team th { text-align: left; font-size: 8.5pt; letter-spacing: .1em; text-transform: uppercase; color: #5B6773; font-weight: 700; padding: 1mm 2mm 1.2mm 0; border-bottom: 1px solid #1A242E; }
+.team td { padding: 1.4mm 2mm 1.4mm 0; border-bottom: 1px solid #D9DEE3; }
+.scope { background: #F1F3F5; padding: 3mm 4mm; margin: 0 0 4mm; font-size: 9.6pt; }
+.scope b { color: #2E4A5E; }
+.fig { margin: 2mm 0 1mm; } .fig svg { width: 100%; height: auto; display: block; }
+.cap { font-size: 8.8pt; color: #5B6773; margin: 1mm 0 3mm; }
+table.t { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin: 1.5mm 0 1.5mm; }
+.t th { background: #2E4A5E; color: #fff; text-align: left; font-weight: 600; padding: 1.5mm 2mm; }
+.t td { padding: 1.4mm 2mm; border-bottom: 1px solid #D9DEE3; vertical-align: top; }
+.t tbody tr:nth-child(even) td { background: #F1F3F5; }
+.t .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.t tr.hl td { font-weight: 700; background: #E8EDF1 !important; }
+ul { margin: 1mm 0 0; padding-left: 4.5mm; } li { margin: 0 0 1mm; }
+code { font: .9em "Courier New", monospace; color: #2E4A5E; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.stats { display: flex; gap: 6mm; margin: 2mm 0 2mm; }
+.stats div { flex: 1; } .stats b { display: block; font: 700 20pt Cambria, Georgia, serif; color: #2E4A5E; line-height: 1.1; }
+.stats span { font-size: 8.8pt; color: #5B6773; }
+footer { margin-top: auto; padding-top: 2.5mm; border-top: 1px solid #D9DEE3; display: flex; justify-content: space-between; font-size: 8.5pt; color: #5B6773; }
+@media screen { body { max-width: 210mm; } .page { background: #fff; padding: 15mm 17mm 13mm; margin: 7mm 0; height: 297mm; } }
+@media print { html { background: #fff; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style></head><body>
 
-<article class="page">
-  <header class="masthead"><span>CEN2901 · Data Engineering</span><span>Engineering report</span></header>
-  <main>
-    <h1>Hajj Fleet Pulse</h1>
-    <p class="subtitle">From GPS readings to bus routes, zone visits and plan-level analysis</p>
-    <p class="note"><strong>Submission scope.</strong> The instructor’s shared simulator URL, access credentials and start time were unavailable when this submission was prepared. All reported results come from the local course simulator.</p>
+<section class="page">
+  <div class="kicker">CEN2901 · Data Engineering · Final project</div>
+  <h1>Hajj Fleet Pulse</h1>
+  <p class="sub">A bus tracking data platform: from GPS readings to plan-level compliance analysis. Engineering report, December 2026.</p>
+  <table class="team"><thead><tr><th>Team member</th><th>Student ID</th></tr></thead><tbody>
+    <tr><td>Adem Kmal Guedri</td><td>446016456</td></tr>
+    <tr><td>Mahmood Ali Alekentar</td><td>44610765</td></tr>
+    <tr><td>Abdulaziz Mohammed Ghabrah</td><td>446002442</td></tr>
+  </tbody></table>
+  <p class="scope"><b>Scope of the results.</b> The instructor did not provide access to the shared simulator, so the graded full-feed capture could not be run. Every result in this report comes from the local course simulator: a 64-second capture for the ingestion counts, a replay of the simulator's fault profile for data quality, a local sample of run 1 for speed and indexes, and a separate end-to-end rehearsal. Each table says which data it uses.</p>
 
-    <h3>Pipeline architecture</h3>
-    <div class="flow" aria-label="Architecture diagram">
-      <div class="box"><strong>Simulator</strong>GPS WebSocket</div><i>→</i>
-      <div class="box"><strong>Python</strong>Status &amp; batches</div><i>→</i>
-      <div class="box"><strong>Raw</strong>JSON &amp; audit</div><i>→</i>
-      <div class="box"><strong>Silver</strong>Validated points</div><i>→</i>
-      <div class="box"><strong>MobilityDB</strong>Tracks &amp; visits</div><i>→</i>
-      <div class="box"><strong>SQL</strong>Speed &amp; indexes</div>
-    </div>
-    <p class="inputs">The CSV files and paginated <code>/buses</code> API feed reference tables used to validate bus IDs and restrict each track to its own plan’s zones.</p>
+  <h2>1. Pipeline architecture</h2>
+  <div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 160" width="910" height="160" role="img" aria-label="Pipeline architecture"><rect width="910" height="160" fill="#fff"/><rect x="0" y="20" width="128" height="94" fill="#2E4A5E"/><text x="64" y="52" text-anchor="middle" font-size="15.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">Simulator</text><text x="64" y="75" text-anchor="middle" font-size="12.5" fill="#DDE3E8" font-family="Calibri, sans-serif">GPS WebSocket,</text><text x="64" y="92" text-anchor="middle" font-size="12.5" fill="#DDE3E8" font-family="Calibri, sans-serif">REST API</text><path d="M132,67 H147.4" stroke="#5B6773" stroke-width="1.4" fill="none"/><path d="M152.4,67 l-6,-3.5 v7 z" fill="#5B6773"/><rect x="156.4" y="20" width="128" height="94" fill="#F1F3F5"/><text x="220.4" y="52" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A242E" font-family="Calibri, sans-serif">Python ingester</text><text x="220.4" y="75" text-anchor="middle" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">micro-batches,</text><text x="220.4" y="92" text-anchor="middle" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">reconnect, audit</text><path d="M288.4,67 H303.79999999999995" stroke="#5B6773" stroke-width="1.4" fill="none"/><path d="M308.79999999999995,67 l-6,-3.5 v7 z" fill="#5B6773"/><rect x="312.8" y="20" width="128" height="94" fill="#F1F3F5"/><text x="376.8" y="52" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A242E" font-family="Calibri, sans-serif">raw</text><text x="376.8" y="75" text-anchor="middle" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">original JSON,</text><text x="376.8" y="92" text-anchor="middle" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">load audit</text><path d="M444.8,67 H460.2" stroke="#5B6773" stroke-width="1.4" fill="none"/><path d="M465.2,67 l-6,-3.5 v7 z" fill="#5B6773"/><rect x="469.20000000000005" y="20" width="128" height="94" fill="#F1F3F5"/><text x="533.2" y="52" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A242E" font-family="Calibri, sans-serif">silver and dq</text><text x="533.2" y="75" text-anchor="middle" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">validated points,</text><text x="533.2" y="92" text-anchor="middle" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">rejects with reason</text><path d="M601.2,67 H616.6" stroke="#5B6773" stroke-width="1.4" fill="none"/><path d="M621.6,67 l-6,-3.5 v7 z" fill="#5B6773"/><rect x="625.6" y="20" width="128" height="94" fill="#F1F3F5"/><text x="689.6" y="52" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A242E" font-family="Calibri, sans-serif">mob</text><text x="689.6" y="75" text-anchor="middle" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">MobilityDB tracks,</text><text x="689.6" y="92" text-anchor="middle" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">zone visits</text><path d="M757.6,67 H773" stroke="#5B6773" stroke-width="1.4" fill="none"/><path d="M778,67 l-6,-3.5 v7 z" fill="#5B6773"/><rect x="782" y="20" width="128" height="94" fill="#2E4A5E"/><text x="846" y="52" text-anchor="middle" font-size="15.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">Analytics</text><text x="846" y="75" text-anchor="middle" font-size="12.5" fill="#DDE3E8" font-family="Calibri, sans-serif">speed, dwell,</text><text x="846" y="92" text-anchor="middle" font-size="12.5" fill="#DDE3E8" font-family="Calibri, sans-serif">index benchmark</text><text x="455" y="142" text-anchor="middle" font-size="12" fill="#5B6773" font-family="Calibri, sans-serif">Reference data (plans.csv, buses.csv, /buses API) feeds the ref schema and validates bus IDs and zones</text></svg></div>
+  <p class="cap">Figure 1. Each layer is a separate schema, so any result can be traced back to the raw reading that produced it.</p>
+  <h3>Capture and recovery</h3>
+  <p>The ingester expands each frame's <code>positions</code> map into one row per reading. It writes about one second of rows with PostgreSQL <code>COPY</code> and stores one <code>raw.load_audit</code> row in the same transaction, so a batch and its audit entry commit together. The original JSON stays in a <code>jsonb</code> column for replay. After a WebSocket interruption the client saves the buffered readings, logs the time and retries after 1, 2, 4 seconds and so on up to 30 seconds. A reconnect resumes the live stream, so readings sent during the outage can be missing.</p>
+  <p>At startup and once per minute the client stores the simulator's run number, start time and speed factor in <code>raw.sim_status</code>. Each reading takes the latest run that started at or before its device time, which is what the time conversion in Section 4 needs.</p>
+  <table class="t"><caption style="text-align:left;font-size:8.8pt;color:#5B6773;padding-bottom:1mm">Table 1. Ingestion count check, local capture of 14:22:47 to 14:23:51 UTC</caption>
+    <thead><tr><th>UTC minute</th><th class="n">Seconds covered</th><th class="n">Batches</th><th class="n">Received</th><th class="n">Expected (active buses / 5 s)</th></tr></thead>
+    <tbody><tr><td>14:22</td><td class="n">12.47</td><td class="n">12</td><td class="n">741</td><td class="n">830.7</td></tr>
+    <tr><td>14:23</td><td class="n">51.00</td><td class="n">50</td><td class="n">1,919</td><td class="n">3,253.1</td></tr></tbody></table>
+  <p>The expected figure uses the latest observed active-bus count and one reading per bus per five seconds, so it is an estimate. In a separate accelerated rehearsal the receiver subscribed before the start and observed the finished state with no pending readings: the simulator sent 754 readings and the database committed 754.</p>
+  <footer><span>Hajj Fleet Pulse · CEN2901 Data Engineering</span><span>Architecture and ingestion · 1 / 6</span></footer>
+</section>
 
-    <h3>Capture and recovery</h3>
-    <p>The ingester expands each frame’s position map into rows. It writes roughly one second of rows with PostgreSQL <code>COPY</code> and stores one audit row in the same transaction. The raw JSON remains available for replay and diagnosis. On a WebSocket interruption, the client saves buffered readings, logs the time, and retries after 1, 2, 4 seconds and so on up to 30 seconds. Readings sent during the interruption can be absent from the capture.</p>
-    <p>At startup and about once per minute, the client stores the simulator’s run number, start time and speed factor. Continuous mode stays connected after the end status so it can accept late records. The shared run needs its own database and the instructor’s URL, access token and start time.</p>
-    <p>In a separate accelerated rehearsal, the receiver subscribed before the start and observed a finished status with zero pending readings. The simulator sent 754 readings and the database committed 754. The tables below and on later pages use the original local analysis sample and the separate fault-profile replay.</p>
+<section class="page">
+  <h2>2. Relational model</h2>
+  <p>The reference data is normalized to third normal form. Company, office, carrier, plan type and transport type are lookup entities, and every table has a primary key and enforced foreign keys.</p>
+  <div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 570" width="910" height="570" role="img" aria-label="Entity-relationship diagram of the reference model"><rect width="910" height="570" fill="#fff"/><path d="M205,46 H245" fill="none" stroke="#5B6773" stroke-width="1.2"/><text x="213" y="42" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">1</text><text x="237" y="42" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">N</text><path d="M435,46 H475" fill="none" stroke="#5B6773" stroke-width="1.2"/><text x="443" y="42" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">1</text><text x="467" y="42" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">N</text><path d="M665,46 H705" fill="none" stroke="#5B6773" stroke-width="1.2"/><text x="673" y="42" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">N</text><text x="697" y="42" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">1</text><path d="M665,131 H705" fill="none" stroke="#5B6773" stroke-width="1.2"/><text x="673" y="127" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">N</text><text x="697" y="127" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">1</text><path d="M570,246 V300" fill="none" stroke="#5B6773" stroke-width="1.2"/><text x="578" y="258" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="start" font-family="Calibri, sans-serif">1</text><text x="578" y="295" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="start" font-family="Calibri, sans-serif">N</text><path d="M665,210 H685 V306 H705" fill="none" stroke="#5B6773" stroke-width="1.2"/><text x="673" y="206" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">1</text><text x="697" y="302" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">N</text><path d="M800,353 V395" fill="none" stroke="#5B6773" stroke-width="1.2"/><text x="808" y="365" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="start" font-family="Calibri, sans-serif">N</text><text x="808" y="390" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="start" font-family="Calibri, sans-serif">1</text><path d="M435,336 H475" fill="none" stroke="#5B6773" stroke-width="1.2"/><text x="443" y="332" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">1</text><text x="467" y="332" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">1</text><path d="M75,76 V303 H245" fill="none" stroke="#5B6773" stroke-width="1.2"/><text x="83" y="88" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="start" font-family="Calibri, sans-serif">1</text><text x="237" y="299" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">N</text><path d="M205,476 H225 V320 H245" fill="none" stroke="#5B6773" stroke-width="1.2"/><text x="213" y="472" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">1</text><text x="237" y="316" font-size="12.5" font-weight="700" fill="#2E4A5E" text-anchor="middle" font-family="Calibri, sans-serif">N</text><g><rect x="15" y="10" width="190" height="66" fill="#fff" stroke="#9AA6B0" stroke-width="1"/><rect x="15" y="10" width="190" height="26" fill="#1A242E"/><text x="23" y="28" font-size="14.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">company</text><text x="23" y="50" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">company_id</text><text x="197" y="50" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK</text><text x="23" y="67" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">name</text><text x="197" y="67" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">UK</text></g><g><rect x="245" y="10" width="190" height="83" fill="#fff" stroke="#9AA6B0" stroke-width="1"/><rect x="245" y="10" width="190" height="26" fill="#1A242E"/><text x="253" y="28" font-size="14.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">office</text><text x="253" y="50" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">office_id</text><text x="427" y="50" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK</text><text x="253" y="67" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">company_id</text><text x="427" y="67" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">FK</text><text x="253" y="84" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">office_number</text></g><g><rect x="475" y="10" width="190" height="236" fill="#fff" stroke="#2E4A5E" stroke-width="1.6"/><rect x="475" y="10" width="190" height="26" fill="#2E4A5E"/><text x="483" y="28" font-size="14.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">plan</text><text x="483" y="50" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">plan_id</text><text x="657" y="50" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK</text><text x="483" y="67" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">office_id</text><text x="657" y="67" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">FK</text><text x="483" y="84" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">plan_type_id</text><text x="657" y="84" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">FK</text><text x="483" y="101" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">transport_type_id</text><text x="657" y="101" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">FK</text><text x="483" y="118" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">period</text><text x="483" y="135" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">number_of_buses</text><text x="483" y="152" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">allocated_haj</text><text x="483" y="169" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">timing_start_at</text><text x="483" y="186" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">timing_end_at</text><text x="483" y="203" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">path_geom</text><text x="483" y="220" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">internal_path</text><text x="483" y="237" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">updated_at</text></g><g><rect x="705" y="10" width="190" height="66" fill="#fff" stroke="#9AA6B0" stroke-width="1"/><rect x="705" y="10" width="190" height="26" fill="#1A242E"/><text x="713" y="28" font-size="14.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">plan_type</text><text x="713" y="50" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">plan_type_id</text><text x="887" y="50" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK</text><text x="713" y="67" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">name</text><text x="887" y="67" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">UK</text></g><g><rect x="705" y="95" width="190" height="66" fill="#fff" stroke="#9AA6B0" stroke-width="1"/><rect x="705" y="95" width="190" height="26" fill="#1A242E"/><text x="713" y="113" font-size="14.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">transport_type</text><text x="713" y="135" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">transport_type_id</text><text x="887" y="135" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK</text><text x="713" y="152" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">name</text><text x="887" y="152" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">UK</text></g><g><rect x="245" y="250" width="190" height="151" fill="#fff" stroke="#9AA6B0" stroke-width="1"/><rect x="245" y="250" width="190" height="26" fill="#1A242E"/><text x="253" y="268" font-size="14.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">bus</text><text x="253" y="290" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">b_id</text><text x="427" y="290" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK</text><text x="253" y="307" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">company_id</text><text x="427" y="307" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">FK</text><text x="253" y="324" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">carrier_code</text><text x="427" y="324" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">FK</text><text x="253" y="341" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">plate</text><text x="253" y="358" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">category</text><text x="253" y="375" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">seats</text><text x="253" y="392" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">synthetic</text></g><g><rect x="475" y="300" width="190" height="66" fill="#fff" stroke="#9AA6B0" stroke-width="1"/><rect x="475" y="300" width="190" height="26" fill="#1A242E"/><text x="483" y="318" font-size="14.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">bus_plan_assignment</text><text x="483" y="340" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">b_id</text><text x="657" y="340" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK, FK</text><text x="483" y="357" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">plan_id</text><text x="657" y="357" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">FK</text></g><g><rect x="705" y="270" width="190" height="83" fill="#fff" stroke="#9AA6B0" stroke-width="1"/><rect x="705" y="270" width="190" height="26" fill="#1A242E"/><text x="713" y="288" font-size="14.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">plan_zone</text><text x="713" y="310" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">plan_id</text><text x="887" y="310" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK, FK</text><text x="713" y="327" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">role</text><text x="887" y="327" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK</text><text x="713" y="344" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">zone_id</text><text x="887" y="344" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">FK</text></g><g><rect x="705" y="395" width="190" height="134" fill="#fff" stroke="#9AA6B0" stroke-width="1"/><rect x="705" y="395" width="190" height="26" fill="#1A242E"/><text x="713" y="413" font-size="14.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">zone</text><text x="713" y="435" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">zone_id</text><text x="887" y="435" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK</text><text x="713" y="452" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">kind</text><text x="713" y="469" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">name</text><text x="713" y="486" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">geom</text><text x="713" y="503" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">key_point</text><text x="713" y="520" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">geometry_key</text><text x="887" y="520" font-size="11" text-anchor="end" font-weight="700" fill="#5B6773" font-family="Calibri, sans-serif">UK</text></g><g><rect x="15" y="440" width="190" height="66" fill="#fff" stroke="#9AA6B0" stroke-width="1"/><rect x="15" y="440" width="190" height="26" fill="#1A242E"/><text x="23" y="458" font-size="14.5" font-weight="700" fill="#fff" font-family="Calibri, sans-serif">carrier</text><text x="23" y="480" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">carrier_code</text><text x="197" y="480" font-size="11" text-anchor="end" font-weight="700" fill="#A8782C" font-family="Calibri, sans-serif">PK</text><text x="23" y="497" font-size="12.5" fill="#1A242E" font-family="Calibri, sans-serif">name</text></g><text x="15" y="560" font-size="11.5" fill="#5B6773" font-family="Calibri, sans-serif">PK primary key · FK foreign key · UK unique key · 1 and N mark the parent and child side of each relationship</text></svg></div>
+  <p class="cap">Figure 2. Entity-relationship diagram of schema <code>ref</code>, drawn from <code>sql/ddl/05_reference_model.sql</code>.</p>
+  <h3>Schema decisions</h3>
+  <ul>
+    <li><b>Office within company.</b> An office number is unique only inside its company, so <code>office</code> carries <code>UNIQUE (company_id, office_number)</code> and a plan stores just its office; the company is derived through it.</li>
+    <li><b>Bus independent of plan.</b> A bus keeps its own service company and carrier. <code>bus_plan_assignment</code> links the simulator bus ID to its plan, which also covers generated buses that have no physical fleet record. A <code>CHECK</code> requires fleet details unless the bus is marked <code>synthetic</code>.</li>
+    <li><b>Shared zones.</b> Many plans use the same parking, pickup, entrance or drop-off area. A zone is identified by kind, name and a SHA-256 key of its normalized geometry and stop point, so it is stored once. <code>plan_zone</code> gives each plan at most one zone per role; the load creates 284 plan-zone links. One plan has no entrance geometry and therefore no entrance link.</li>
+    <li><b>Constraints that protect quality.</b> <code>NOT NULL</code> on required columns, <code>CHECK</code> on <code>kind</code>, <code>role</code>, seat counts, bus count and Hijri day, and non-empty geometries.</li>
+  </ul>
+  <footer><span>Hajj Fleet Pulse · CEN2901 Data Engineering</span><span>Relational model · 2 / 6</span></footer>
+</section>
 
-    <h3>Ingestion count check</h3>
-    <table>
-      <thead><tr><th>UTC minute</th><th class="num">Seconds covered</th><th class="num">Batches</th><th class="num">Received</th><th class="num">Expected</th></tr></thead>
-      <tbody>
-        <tr><td>14:22</td><td class="num">12.47</td><td class="num">12</td><td class="num">741</td><td class="num">830.7</td></tr>
-        <tr><td>14:23</td><td class="num">51.00</td><td class="num">50</td><td class="num">1,919</td><td class="num">3,253.1</td></tr>
-      </tbody>
-    </table>
-    <p class="small">The 2,660 readings reconcile with the GPS table. Expected rows use the latest observed active-bus count for each covered interval and one reading per bus per five seconds. Changes between polls make this an estimate.</p>
-  </main>
-  <footer><span>Hajj Fleet Pulse</span><span>1 / 4</span></footer>
-</article>
+<section class="page">
+  <h2>3. Data quality</h2>
+  <p>Raw readings pass through SQL rules and end either in <code>silver.position</code> or in <code>dq.rejected_position</code> with one primary reason. The rules run in priority order, so a reading that breaks several rules is counted once. The view <code>dq.summary</code> reports rejected rows per rule and hour.</p>
+  <table class="t"><caption style="text-align:left;font-size:8.8pt;color:#5B6773;padding-bottom:1mm">Table 2. Rules and thresholds</caption>
+    <thead><tr><th style="width:27%">Rule</th><th>Test</th></tr></thead><tbody>
+    <tr><td>Missing field, invalid values</td><td>Any required field null; speed negative or infinite; heading outside 0 to 359</td></tr>
+    <tr><td>Coordinates</td><td>Latitude or longitude out of range; exactly (0, 0)</td></tr>
+    <tr><td>Unknown bus</td><td>Bus ID has no assignment in <code>ref.bus_plan_assignment</code></td></tr>
+    <tr><td>Duplicates</td><td>Repeated <code>(b_id, dt)</code> or identical payload; the first reading is kept</td></tr>
+    <tr><td>Late arrival</td><td>Server time minus device time above 45 s</td></tr>
+    <tr><td>Clock skew</td><td>Delay below minus 2 s, or a bus whose median delay is above 45 s over at least 5 readings</td></tr>
+    <tr><td>Out of order</td><td>Device time lower than the latest device time already seen for that bus and run</td></tr>
+    <tr><td>GPS jump</td><td>Both segments to the neighbouring points exceed 100 m and 150 km/h, while the segment that skips the point is plausible (<code>lag</code>, <code>lead</code>, <code>ST_DistanceSphere</code>)</td></tr>
+  </tbody></table>
+  <h3>Replay against the simulator's fault log</h3>
+  <p>We fed 180 seconds of the simulator engine's output (seed 2901) through the production SQL and compared each outcome with the injector's log.</p>
+  <div class="stats"><div><b>53,687</b><span>readings emitted</span></div><div><b>52,051</b><span>accepted into silver</span></div><div><b style="color:#B5483A">1,636</b><span>rejected, one reason each</span></div></div>
+  <div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 318" width="910" height="318" role="img" aria-label="Injected faults and matched rejections"><rect width="910" height="318" fill="#fff"/><rect x="170" y="8" width="11" height="11" fill="#B8C0C8"/><text x="187" y="17.5" font-size="13" fill="#1A242E" font-family="Calibri, sans-serif">Observable faults (injector log)</text><rect x="410" y="8" width="11" height="11" fill="#2E4A5E"/><text x="427" y="17.5" font-size="13" fill="#1A242E" font-family="Calibri, sans-serif">Rejected with the matching reason</text><text x="160" y="53" text-anchor="end" font-size="14" fill="#1A242E" font-family="Calibri, sans-serif">Duplicates</text><rect x="170" y="34" width="631.35" height="12" fill="#B8C0C8"/><text x="807.35" y="45" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">549</text><rect x="170" y="47" width="627.9" height="12" fill="#2E4A5E"/><text x="803.9" y="58" font-size="12.5" fill="#1A242E" font-weight="700" font-family="Calibri, sans-serif">546</text><text x="160" y="87" text-anchor="end" font-size="14" fill="#1A242E" font-family="Calibri, sans-serif">Out of order</text><rect x="170" y="68" width="633.65" height="12" fill="#B8C0C8"/><text x="809.65" y="79" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">551</text><rect x="170" y="81" width="592.25" height="12" fill="#2E4A5E"/><text x="768.25" y="92" font-size="12.5" fill="#1A242E" font-weight="700" font-family="Calibri, sans-serif">515</text><text x="160" y="121" text-anchor="end" font-size="14" fill="#1A242E" font-family="Calibri, sans-serif">Late arrival</text><rect x="170" y="102" width="120.74999999999999" height="12" fill="#B8C0C8"/><text x="296.75" y="113" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">105</text><rect x="170" y="115" width="118.45" height="12" fill="#2E4A5E"/><text x="294.45" y="126" font-size="12.5" fill="#1A242E" font-weight="700" font-family="Calibri, sans-serif">103</text><text x="160" y="155" text-anchor="end" font-size="14" fill="#1A242E" font-family="Calibri, sans-serif">GPS jump</text><rect x="170" y="136" width="139.15" height="12" fill="#B8C0C8"/><text x="315.15" y="147" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">121</text><rect x="170" y="149" width="118.45" height="12" fill="#2E4A5E"/><text x="294.45" y="160" font-size="12.5" fill="#1A242E" font-weight="700" font-family="Calibri, sans-serif">103</text><text x="160" y="189" text-anchor="end" font-size="14" fill="#1A242E" font-family="Calibri, sans-serif">Missing field</text><rect x="170" y="170" width="119.60000000000001" height="12" fill="#B8C0C8"/><text x="295.6" y="181" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">104</text><rect x="170" y="183" width="119.60000000000001" height="12" fill="#2E4A5E"/><text x="295.6" y="194" font-size="12.5" fill="#1A242E" font-weight="700" font-family="Calibri, sans-serif">104</text><text x="160" y="223" text-anchor="end" font-size="14" fill="#1A242E" font-family="Calibri, sans-serif">Zero coordinates</text><rect x="170" y="204" width="62.099999999999994" height="12" fill="#B8C0C8"/><text x="238.1" y="215" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">54</text><rect x="170" y="217" width="62.099999999999994" height="12" fill="#2E4A5E"/><text x="238.1" y="228" font-size="12.5" fill="#1A242E" font-weight="700" font-family="Calibri, sans-serif">54</text><text x="160" y="257" text-anchor="end" font-size="14" fill="#1A242E" font-family="Calibri, sans-serif">Unknown bus</text><rect x="170" y="238" width="72.45" height="12" fill="#B8C0C8"/><text x="248.45" y="249" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">63</text><rect x="170" y="251" width="71.3" height="12" fill="#2E4A5E"/><text x="247.3" y="262" font-size="12.5" fill="#1A242E" font-weight="700" font-family="Calibri, sans-serif">62</text><text x="160" y="291" text-anchor="end" font-size="14" fill="#1A242E" font-family="Calibri, sans-serif">Clock skew (buses)</text><rect x="170" y="272" width="5.75" height="12" fill="#B8C0C8"/><text x="181.75" y="283" font-size="12.5" fill="#5B6773" font-family="Calibri, sans-serif">5</text><rect x="170" y="285" width="5.75" height="12" fill="#2E4A5E"/><text x="181.75" y="296" font-size="12.5" fill="#1A242E" font-weight="700" font-family="Calibri, sans-serif">5</text></svg></div>
+  <p class="cap">Figure 3. Injected faults that were observable, and how many were rejected with the same reason. Clock skew counts buses.</p>
+  <p><b>Findings.</b> Missing fields, zero coordinates and clock-skewed buses were caught completely, and duplicates, late arrivals and unknown buses almost completely. Two rules are weaker. Of 551 out-of-order readings, 515 were flagged; the other 31 never reversed the observed order, so the rule, which judges the order actually received, correctly accepts them. Of 121 observable GPS jumps, 103 were found, three were rejected as out of order and 15 passed: a jump needs a plausible neighbour on each side, so it can miss jumps at the ends of a track and runs of consecutive bad points. The jump rule is conservative by design: it flags a point only when the surrounding track proves the move was impossible. The simulator also logged 27 dropouts, which remove readings before ingestion and cannot be detected by row-level rules.</p>
+  <footer><span>Hajj Fleet Pulse · CEN2901 Data Engineering</span><span>Data quality · 3 / 6</span></footer>
+</section>
 
-<article class="page">
-  <header class="masthead"><span>CEN2901 · Data Engineering</span><span>Reference data and quality</span></header>
-  <main>
-    <h2>Reference data and quality</h2>
-    <p class="lead">The reference model separates reusable facts and enforces their relationships with primary keys, foreign keys and checks.</p>
-    <table>
-      <thead><tr><th>Relationship</th><th>Design decision</th></tr></thead>
-      <tbody>
-        <tr><td>Company → Office → Plan</td><td>Office number is unique within a company. Plan type and transport type have their own lookup tables.</td></tr>
-        <tr><td>Carrier → Bus → Assignment ← Plan</td><td>The bus keeps its service company and carrier. The assignment maps the simulator bus ID to a plan, including simulated buses without physical fleet details.</td></tr>
-        <tr><td>Plan → Plan zone ← Zone</td><td>A plan has at most one zone per role. Zone kind, name, geometry and stop point identify a shared zone. The load links 57 zones to 57 plans through 284 roles. One plan has no entrance geometry.</td></tr>
-      </tbody>
-    </table>
-    <p class="small">The complete entity-relationship diagram is in <code>docs/reference-erd.md</code>.</p>
+<section class="page">
+  <h2>4. Trajectories and zone events</h2>
+  <h3>Device time and simulated time</h3>
+  <p>The simulator runs faster than real time, so wall-clock device time makes every speed look <code>speedFactor</code> times too high. Each reading is matched to the latest run that started at or before its device time and converted with</p>
+  <p style="text-align:center;margin:2mm 0"><code style="font-size:10.5pt">sim_ms = windowStart + (dt − windowStart) × speedFactor</code></p>
+  <p>At 10×, two seconds of device time are twenty simulated seconds. Wall-clock time is used only to judge delay and arrival order; speeds and dwell times use simulated time.</p>
+  <h3>One metric trajectory per bus and run</h3>
+  <p>Points are projected to UTM zone 37N (EPSG:32637) so lengths are in metres, ordered by simulated time and assembled with <code>tgeompointSeqSetGaps</code> into <code>mob.bus_run</code>, with a GiST index on the trajectory column. Strictly increasing timestamps are guaranteed by the silver layer's <code>UNIQUE (b_id, run_no, sim_ts)</code>.</p>
+  <p><b>Gap threshold.</b> A plain sequence joins consecutive points with a straight line even when the tracker was silent. We split the track when the gap exceeds 30 real seconds (30 × speed factor in simulated time). With one report about every 5 seconds, 30 seconds is six expected intervals: long enough not to split on normal jitter, short enough that a silent stretch is not drawn as driving. Distance and dwell therefore skip unobserved segments.</p>
+  <h3>Zone visits</h3>
+  <p>Each trajectory is joined only to the zones of its own plan through <code>ref.bus_plan_assignment</code> and <code>ref.plan_zone</code>; joining every bus to every zone is very slow. Zones are buffered by 30 m and tested with <code>tIntersects</code> on the metric geometry. Some drop-off and parking stop points lie slightly outside their polygon, so where the polygon does not cover its stop point a 50 m buffer around the point is added to the zone. Each period of the result becomes an enter time, exit time and dwell in the materialized view <code>mob.zone_visit</code>. A visit can be partial when recording starts or ends inside the zone.</p>
+  <table class="t"><caption style="text-align:left;font-size:8.8pt;color:#5B6773;padding-bottom:1mm">Table 3. What each step produces</caption>
+    <thead><tr><th>Step</th><th>Output</th><th>Unit</th></tr></thead><tbody>
+    <tr><td>Time conversion</td><td><code>silver.position.sim_ts</code></td><td>simulated timestamp</td></tr>
+    <tr><td>Trajectory</td><td><code>mob.bus_run.traj</code> (split at gaps)</td><td>metres, EPSG:32637</td></tr>
+    <tr><td>Zone intersection</td><td><code>mob.zone_visit</code>: enter, exit, dwell</td><td>simulated minutes</td></tr>
+  </tbody></table>
+  <footer><span>Hajj Fleet Pulse · CEN2901 Data Engineering</span><span>Trajectories and zone events · 4 / 6</span></footer>
+</section>
 
-    <h3>Screening rules and fault replay</h3>
-    <p>Raw records go to <code>silver.position</code> or receive one primary rejection reason in <code>dq.rejected_position</code>. The rules check missing fields, coordinates, unknown buses, duplicate payloads or timestamps, clock skew, late records, arrival order, and isolated GPS jumps. Quality counts are available per hour and reason.</p>
-    <p>The local fault-profile replay emitted 53,687 records. It accepted 52,051 and rejected 1,636. The replay fed the simulator engine’s output into the raw loader and compared outcomes with the injector’s log.</p>
-    <table>
-      <thead><tr><th>Fault</th><th class="num">Observable</th><th class="num">Same rejection reason</th><th>Fault</th><th class="num">Observable</th><th class="num">Same rejection reason</th></tr></thead>
-      <tbody>
-        <tr><td>Duplicates</td><td class="num">549</td><td class="num">546</td><td>Missing field</td><td class="num">104</td><td class="num">104</td></tr>
-        <tr><td>Out of order</td><td class="num">551</td><td class="num">515</td><td>Zero coordinates</td><td class="num">54</td><td class="num">54</td></tr>
-        <tr><td>Late arrival</td><td class="num">105</td><td class="num">103</td><td>Unknown bus</td><td class="num">63</td><td class="num">62</td></tr>
-        <tr><td>GPS jump</td><td class="num">121</td><td class="num">103</td><td>Clock skew (buses)</td><td class="num">5</td><td class="num">5</td></tr>
-      </tbody>
-    </table>
-    <p>Faults can overlap, and the first applicable rule determines the reported reason. Some injected delays never reverse the observed order. The jump check needs a point on each side, so it can miss endpoint jumps and consecutive bad points. Dropouts remove readings before ingestion.</p>
-  </main>
-  <footer><span>Hajj Fleet Pulse</span><span>2 / 4</span></footer>
-</article>
+<section class="page">
+  <h2>5. Analytics</h2>
+  <h3>Question 1: bus speed</h3>
+  <p>In local run 1 there are 1,892 bus trajectories across 57 plans. Speed could be measured for 1,479 trajectories across 56 plans. A bus's speed is MobilityDB's time-weighted average <code>twAvg(speed(traj))</code>; a plan's speed is the mean over its buses with a measurable speed, each weighted equally.</p>
+  <table class="t"><caption style="text-align:left;font-size:8.8pt;color:#5B6773;padding-bottom:1mm">Table 4. The five slowest plans (plan ID shows the last eight characters)</caption>
+    <thead><tr><th>#</th><th>Plan</th><th>Office / pickup</th><th class="n">Buses</th><th class="n">Mean km/h</th><th class="n">Observed bus-min</th><th>Longest zone dwell</th></tr></thead><tbody>
+    <tr><td>1</td><td>cd8a255e</td><td>116 / C-001</td><td class="n">1</td><td class="n">11.84</td><td class="n">0.33</td><td>none observed</td></tr>
+    <tr><td>2</td><td>85f0b078</td><td>116 / C-001</td><td class="n">2</td><td class="n">11.98</td><td class="n">1.00</td><td>entrance, 0.06 min</td></tr>
+    <tr><td>3</td><td>669f64f1</td><td>148 / C-042</td><td class="n">15</td><td class="n">16.73</td><td class="n">22.00</td><td>none observed</td></tr>
+    <tr class="hl"><td>4</td><td>e34d456a</td><td>148 / C-042</td><td class="n">48</td><td class="n">18.05</td><td class="n">49.17</td><td>entrance, 13.99 min</td></tr>
+    <tr><td>5</td><td>6e411702</td><td>148 / C-042</td><td class="n">15</td><td class="n">19.15</td><td class="n">13.67</td><td>drop-off, 1.34 min</td></tr>
+  </tbody></table>
+  <p>Plan e34d456a is the one the zone visits can explain: its buses spent about 14 observed bus-minutes inside the entrance zone, roughly 28% of their observed time, which points to queuing at the gate. The other four cannot be explained from this sample. Plans 1 and 2 have only one or two buses with measurable speed, plan 3 has no observed zone interval, and plan 5 has little dwell anywhere. We therefore do not claim a cause for them; the table should be recomputed on a full capture.</p>
 
-<article class="page">
-  <header class="masthead"><span>CEN2901 · Data Engineering</span><span>Trajectories and speed</span></header>
-  <main>
-    <h2>Trajectories and speed</h2>
-    <h3>From device time to observed trips</h3>
-    <p>Each point belongs to the latest run starting at or before its device timestamp. Its simulated timestamp is <code>windowStart + (dt − windowStart) × speedFactor</code>. At 10×, two seconds of device time map to twenty simulated seconds. We use wall time to flag arrival delays and simulated time to measure driving speed and dwell.</p>
-    <p>We project points to UTM zone 37N (EPSG:32637) and order them into one trajectory per bus and run. Gaps over 30 real seconds split the trajectory, so distance and dwell skip missing segments. Each trajectory is intersected with its plan’s zones using a 30 m buffer and a 50 m stop-point buffer where a stop is outside the mapped zone. A visit can be partial when recording starts or ends inside it.</p>
+  <h3>Question 2: indexes and query performance</h3>
+  <p>We copied 6,330 cleaned positions into a table with no indexes and ran each query with <code>EXPLAIN (ANALYZE, BUFFERS)</code> before and after creating the index, with one warm-up and the median of five runs. The test was rolled back afterwards.</p>
+  <table class="t"><caption style="text-align:left;font-size:8.8pt;color:#5B6773;padding-bottom:1mm">Table 5. Query plans and timings before and after indexing</caption>
+    <thead><tr><th>Query</th><th>Plan before → after</th><th class="n">Median ms</th><th class="n">Shared hits</th><th class="n">Build ms</th><th class="n">Size KiB</th></tr></thead><tbody>
+    <tr><td>One bus in one run, in time order</td><td>Seq scan + sort → B-tree index scan</td><td class="n">0.222 → 0.018</td><td class="n">128 → 3</td><td class="n">3.45</td><td class="n">272</td></tr>
+    <tr><td>Buses within 200 m of a gate</td><td>Seq scan + sort → GiST bitmap scan</td><td class="n">5.401 → 0.077</td><td class="n">128 → 24</td><td class="n">10.54</td><td class="n">248</td></tr>
+    <tr class="hl"><td>Reports above 5 km/h per bus</td><td>Seq scan + aggregate, both times</td><td class="n">1.068 → 1.166</td><td class="n">128 → 128</td><td class="n">1.94</td><td class="n">160</td></tr>
+  </tbody></table>
+  <p><b>The index that does not help.</b> The speed filter matches 6,187 of 6,330 rows (97.7%), so reading the whole table is cheaper than visiting almost every row through an index; PostgreSQL chose a sequential scan with and without it. The composite B-tree helps because it finds one bus and run and returns rows already in time order; the GiST index helps because it uses the same projected geometry expression as the 200 m predicate. Shared reads were zero in all six measurements because the table was cached, so the numbers describe a warm local sample.</p>
+  <p><b>What every index costs.</b> Each index takes space and must be updated on every insert, adding I/O and WAL writes; the GiST index also computes the projection when rows are written. The ingester writes to the raw layer, so these indexes would burden only the loads into the cleaned layer.</p>
+  <footer><span>Hajj Fleet Pulse · CEN2901 Data Engineering</span><span>Analytics · 5 / 6</span></footer>
+</section>
 
-    <h3>Five slowest plans in local run 1</h3>
-    <p>We measured speed for 1,479 of 1,892 bus trajectories. A bus speed uses MobilityDB’s time-weighted average. The plan mean weights each bus with measurable speed equally. The table identifies each plan by its UUID suffix.</p>
-    <table>
-      <thead><tr><th>Plan suffix</th><th>Office / Pickup</th><th class="num">Buses</th><th class="num">Mean km/h</th><th class="num">Observed bus-min</th><th>Longest observed zone dwell</th></tr></thead>
-      <tbody>
-        <tr><td><code>cd8a255e</code></td><td>116 / C-001</td><td class="num">1</td><td class="num">11.84</td><td class="num">0.33</td><td>None observed</td></tr>
-        <tr><td><code>85f0b078</code></td><td>116 / C-001</td><td class="num">2</td><td class="num">11.98</td><td class="num">1.00</td><td>Entrance · 0.06 min</td></tr>
-        <tr><td><code>669f64f1</code></td><td>148 / C-042</td><td class="num">15</td><td class="num">16.73</td><td class="num">22.00</td><td>None observed</td></tr>
-        <tr><td><code>e34d456a</code></td><td>148 / C-042</td><td class="num">48</td><td class="num">18.05</td><td class="num">49.17</td><td>Entrance · 13.99 min</td></tr>
-        <tr><td><code>6e411702</code></td><td>148 / C-042</td><td class="num">15</td><td class="num">19.15</td><td class="num">13.67</td><td>Drop-off · 1.34 min</td></tr>
-      </tbody>
-    </table>
-    <p class="note">Plan <code>e34d456a</code> spent about 28% of observed bus-time at the entrance. That is the first location to examine on the full capture. The first three plans have too little coverage or too little observed dwell to attribute their lower speeds to a location.</p>
-  </main>
-  <footer><span>Hajj Fleet Pulse</span><span>3 / 4</span></footer>
-</article>
-
-<article class="page">
-  <header class="masthead"><span>CEN2901 · Data Engineering</span><span>Performance and reflection</span></header>
-  <main>
-    <h2>Performance and reflection</h2>
-    <p>We copied 6,330 cleaned positions into a table with no indexes. The source table had three constraint-backed B-trees. Each test held its inputs fixed, ran one warm-up, and measured five runs with <code>EXPLAIN (ANALYZE, BUFFERS)</code>. The schema and its test indexes were rolled back.</p>
-    <table>
-      <thead><tr><th>Query</th><th>Plan before → after</th><th class="num">Median ms</th><th class="num">Shared hits</th><th class="num">Build ms</th><th class="num">KiB</th></tr></thead>
-      <tbody>
-        <tr><td>One bus and run</td><td>Seq scan + sort → Index scan</td><td class="num">0.222 → 0.018</td><td class="num">128 → 3</td><td class="num">3.450</td><td class="num">272</td></tr>
-        <tr><td>Buses within 200 m</td><td>Seq scan + sort → GiST bitmap index and heap scans + sort</td><td class="num">5.401 → 0.077</td><td class="num">128 → 24</td><td class="num">10.539</td><td class="num">248</td></tr>
-        <tr><td>Reports faster than 5 km/h</td><td>Seq scan + aggregate both times</td><td class="num">1.068 → 1.166</td><td class="num">128 → 128</td><td class="num">1.939</td><td class="num">160</td></tr>
-      </tbody>
-    </table>
-    <p class="small">Median shared reads were zero in every condition. The timings describe a warm local sample.</p>
-    <p>The composite B-tree locates a bus and run and returns rows in time order. The GiST index searches the same projected geometry used by the distance predicate. The speed predicate matches 97.7% of rows, so PostgreSQL chooses a sequential scan. Indexes require storage and maintenance on inserts, and the expression index computes a projection during writes to the indexed table.</p>
-
-    <h3>What would change for a live Hajj deployment?</h3>
-    <p>Use a replayable broker or durable queue ahead of the database, with consumer checkpoints and idempotent writes. A direct WebSocket reconnect can resume receiving data, while a replayable queue lets us recover events missed during outages. Partition retained raw data by date, run incremental cleaning jobs, and monitor lag, queue depth, rejection rates and gaps per tracker.</p>
-    <p>Use UTC device event time in production and track clock quality separately. Keep a configurable lateness window for provisional results and reprocess affected trips when valid readings arrive later. The simulator run factor is needed for coursework; a real deployment would derive journey and dwell durations directly from validated event time.</p>
-    <p class="note"><strong>Shared-feed evidence unavailable.</strong> This submission includes a full local rehearsal and local analysis. If the shared feed becomes available, collect it from start to finish in the separate database and regenerate the counts, quality checks, speed analysis and benchmark.</p>
-  </main>
-  <footer><span>Hajj Fleet Pulse</span><span>4 / 4</span></footer>
-</article>
-</html>
+<section class="page">
+  <h2>6. Reflection</h2>
+  <h3>If this ran live for the whole Hajj</h3>
+  <p>A direct WebSocket reconnect resumes the stream but cannot recover what was sent during the outage. A live deployment would put a replayable broker or durable queue in front of the database, with consumer checkpoints and idempotent writes, so missed events can be replayed without duplicates. Raw data would be partitioned by date, cleaning would run as incremental jobs, and we would monitor consumer lag, queue depth, rejection rates and gaps per tracker.</p>
+  <h3>Late and out-of-order data</h3>
+  <p>Our pipeline treats lateness as a rule: a reading whose server time is more than 45 seconds after its device time is rejected, and a reading older than the latest one already seen for its bus is flagged as out of order. In production we would keep UTC device event time as the clock, hold a configurable lateness window during which results are provisional, and reprocess affected trips when valid late readings arrive, instead of discarding them. Clock quality would be tracked separately, because a persistent transport delay can look like a slow device clock; our clock rule therefore needs repeated observations and gives an inference, not proof.</p>
+  <h3>Wall-clock time and simulated time</h3>
+  <p>The course simulator compresses hours into minutes, so two clocks exist. We keep both: device and server wall-clock time for delay and ordering, and simulated time derived per run from <code>windowStart</code> and <code>speedFactor</code> for speed, dwell and plan windows. Because the factor can differ between runs, every run's parameters are logged from <code>/status</code> and each reading uses the run it belongs to. A real deployment would not need the conversion: durations would come directly from validated event time.</p>
+  <h3>Limitations</h3>
+  <ul>
+    <li>No capture of the shared simulator, so no measure of the two-hour run, of the instructor's fault profile, or of unattended operation over the full feed.</li>
+    <li>The speed ranking and index timings come from a small local sample. Three of the five slowest plans have too few buses or no zone dwell to be explained, and the index benchmark is warm-cache and about six thousand rows.</li>
+    <li>The GPS-jump and out-of-order rules miss some faults by design; the dropouts the simulator injects cannot be seen at all.</li>
+  </ul>
+  <h3>Reproducing the results</h3>
+  <p>The repository README lists every command in order, from <code>docker compose up</code> to the analytics queries. Result files are under <code>docs/</code>; the demo guide is <code>docs/demo.md</code>.</p>
+  <h3>Tools used</h3>
+  <p>We used Codex to help run Docker, understand the data, develop and test the pipeline, and draft the first version of the report and demo notes, and Claude to restructure this report, draw its diagrams and prepare the presentation slides.</p>
+  <footer><span>Hajj Fleet Pulse · CEN2901 Data Engineering</span><span>Reflection · 6 / 6</span></footer>
+</section>
+</body></html>

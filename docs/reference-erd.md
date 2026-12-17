@@ -1,5 +1,7 @@
 # Reference data ER diagram
 
+The drawn diagram is [er-diagram.png](er-diagram.png) ([SVG](er-diagram.svg)). The Mermaid source below shows the same model.
+
 ```mermaid
 erDiagram
     COMPANY ||--o{ OFFICE : includes

@@ -2,6 +2,14 @@
 
 This folder contains everything you need for the project. The full specification is in [ASSIGNMENT.md](ASSIGNMENT.md); `Hajj-Fleet-Pulse-Handout.pdf` is the same document as a PDF.
 
+## Team
+
+| Member | Student ID |
+|---|---|
+| Adem Kmal Guedri | 446016456 |
+| Mahmood Ali Alekentar | 44610765 |
+| Abdulaziz Mohammed Ghabrah | 446002442 |
+
 ## Local-results submission
 
 The instructor's shared simulator URL, credentials and start time were unavailable when this submission was prepared. The project includes results from a local GPS sample, a fault-profile replay and a separate end-to-end rehearsal. The [report PDF](docs/report.pdf) identifies which data each result uses. The [demo guide](docs/demo.md) explains how to present the local evidence.
@@ -89,7 +97,7 @@ Get-Content -Raw sql/ddl/04_bus_plan.sql | docker compose exec -T db psql -v ON_
 
 The loader reads up to 5,000 assignments per page and writes `ref.bus_plan` after all pages have been read. Rerunning it updates assignments for bus IDs returned by the API. Join GPS readings to this table on `b_id`, then join to the source plans on `plan_id`. Use `--page-size 500` to exercise pagination locally. For an authenticated simulator, set `SIM_API_TOKEN` in the process environment and pass its HTTP base URL with `--sim-url`.
 
-We used Codex to help run Docker, understand the data, develop and test the pipeline, and draft the project report and demo materials.
+We used Codex to help run Docker, understand the data, develop and test the pipeline, and draft the first version of the report and demo notes. We used Claude to restructure and redesign the report, draw its diagrams, and prepare the presentation slides.
 
 ## Build the normalized reference model
 
@@ -100,7 +108,7 @@ Get-Content -Raw sql/ddl/05_reference_model.sql | docker compose exec -T db psql
 Get-Content -Raw sql/transform/02_load_reference_model.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U student -d transit
 ```
 
-The [ER diagram](docs/reference-erd.md) shows how plans, buses and shared zones connect. Use `ref.bus_plan_assignment` to look up a GPS bus ID, and `ref.plan_zone` to look up a plan's zones by role.
+The [ER diagram](docs/er-diagram.png) (also as [SVG](docs/er-diagram.svg) and [Mermaid source](docs/reference-erd.md)) shows how plans, buses and shared zones connect. Use `ref.bus_plan_assignment` to look up a GPS bus ID, and `ref.plan_zone` to look up a plan's zones by role.
 
 ## Report ingestion counts
 
@@ -185,7 +193,7 @@ It copies the cleaned positions without indexes, picks a bus and gate once, and 
 
 ## Report and demo
 
-The [four-page report PDF](docs/report.pdf) summarizes the architecture, reference model, data quality, speed analysis and index benchmark. Its editable [HTML source](docs/report.html) prints on A4. The [PowerPoint slides](docs/demo.pptx) include speaker notes, and the [ten-minute demo guide](docs/demo.md) includes timings and read-only queries. The [local load audit CSV](docs/local-load-audit.csv) contains all batch records for the 6,330 readings in the original local capture.
+The [six-page report PDF](docs/report.pdf) covers the architecture, reference model with its ER diagram, data quality, trajectories, the speed and index analyses, and a reflection. Its editable [HTML source](docs/report.html) prints on A4. The [PowerPoint slides](docs/demo.pptx) include speaker notes, and the [ten-minute demo guide](docs/demo.md) includes timings and read-only queries. The [local load audit CSV](docs/local-load-audit.csv) contains all batch records for the 6,330 readings in the original local capture.
 
 The [end-to-end rehearsal](docs/local-rehearsal.md) records a separate, accelerated local capture that reconciled with the simulator's final count.
 

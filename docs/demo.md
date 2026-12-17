@@ -1,17 +1,20 @@
 # Ten-minute project demo
 
-Use the prepared local database for the demo. Keep the report, ER diagram, and a PowerShell terminal open. Run `docker compose ps` before presenting. Open by stating that the shared simulator access details were unavailable when the submission was prepared. The demo uses local data and the fault-profile replay.
+The demo has two parts that alternate: the slides in [demo.pptx](demo.pptx) explain each stage, and a PowerShell terminal shows it running on the prepared local database. Keep the report ([report.pdf](report.pdf)), the ER diagram ([er-diagram.png](er-diagram.png)) and the terminal open. Run `docker compose ps` before presenting.
 
-| Time | Show | Explain |
-|---|---|---|
-| 0:00–1:00 | Architecture on report page 1 | Follow a reading from the simulator through raw capture, quality checks, a MobilityDB trajectory and the analysis. |
-| 1:00–2:30 | Simulator status and batch audit | Point out the device and server timestamps, the batch row count, the transaction, and what reconnect can recover. |
-| 2:30–4:00 | ER diagram and zone counts | Show how the bus ID reaches the assigned plan. Explain why an office number needs a company and why multiple plans share a zone. |
-| 4:00–5:30 | Quality table on report page 2 | Explain exact duplicates versus repeated device times. Compare GPS-jump rejections with the fault log. Mention that a reading can match multiple faults and receives one primary reason. |
-| 5:30–7:00 | One trajectory and its zone visits | Explain the wall-to-simulated time conversion, distance in metres, and why a gap splits the track. Show an observed entry time, exit time and dwell. |
-| 7:00–8:15 | Five slowest plans on report page 3 | Explain the mean of measurable bus speeds and why the fourth plan’s entrance is worth examining. Use the first plan’s single bus to explain sample coverage. |
-| 8:15–9:30 | Index comparison on report page 4 | Compare the composite B-tree and GiST plans with the sequential scan for the broad speed filter. Explain how index maintenance affects writes. |
-| 9:30–10:00 | Reflection and close | Explain how a replayable stream and event-time processing would change a live deployment. State the status of the instructor’s capture. |
+Open by stating that the instructor's shared simulator was not available, so the demo uses the local course simulator, the local capture and the fault-profile replay.
+
+| Time | Slide | Show in the terminal | Explain |
+|---|---|---|---|
+| 0:00–0:40 | 1 to 2 | | The question the operations room asks, and the four stages we built. |
+| 0:40–1:30 | 3 to 4 | | Follow one reading from the simulator through raw capture, quality checks and a MobilityDB trajectory to the analysis. Name the course concept behind each stage. |
+| 1:30–3:00 | 5 | `docker compose ps`, simulator status, batch audit query | The batch row count, the transaction that commits a batch with its audit row, and what a reconnect can and cannot recover. |
+| 3:00–4:00 | 6 | zone counts per role | How the bus ID reaches its plan, why an office number needs a company, and why many plans share one zone. |
+| 4:00–5:30 | 7 to 8 | `SELECT * FROM dq.summary` if it has rows | Exact duplicates versus repeated device times, jump rejections against the fault log, one primary reason per reading, and the `lag` and `lead` rule. |
+| 5:30–7:00 | 9 | one trajectory, then its zone visits | Simulated time, distance in metres, why a gap splits the track, and an observed entry time, exit time and dwell. |
+| 7:00–8:15 | 10 | | The five slowest plans, the mean of measurable bus speeds, and why only the fourth plan's entrance dwell explains its speed. |
+| 8:15–9:15 | 11 | | Composite B-tree and GiST against the sequential scan, why the speed filter gains nothing, and the cost of an index on writes. |
+| 9:15–10:00 | 12 to 13 | | A replayable queue and event-time processing for a live deployment, and the status of the instructor's capture. |
 
 ## Terminal queries
 
