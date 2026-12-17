@@ -97,7 +97,7 @@ Get-Content -Raw sql/ddl/04_bus_plan.sql | docker compose exec -T db psql -v ON_
 
 The loader reads up to 5,000 assignments per page and writes `ref.bus_plan` after all pages have been read. Rerunning it updates assignments for bus IDs returned by the API. Join GPS readings to this table on `b_id`, then join to the source plans on `plan_id`. Use `--page-size 500` to exercise pagination locally. For an authenticated simulator, set `SIM_API_TOKEN` in the process environment and pass its HTTP base URL with `--sim-url`.
 
-We used Codex for Docker setup, data exploration, pipeline development and testing, and initial drafting. Claude helped revise the report and create diagrams and slides.
+We used Codex and Claude for Docker, pipeline development and testing, and preparing the report and slides.
 
 ## Build the normalized reference model
 
