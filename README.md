@@ -89,7 +89,7 @@ Get-Content -Raw sql/ddl/04_bus_plan.sql | docker compose exec -T db psql -v ON_
 
 The loader reads up to 5,000 assignments per page and writes `ref.bus_plan` after all pages have been read. Rerunning it updates assignments for bus IDs returned by the API. Join GPS readings to this table on `b_id`, then join to the source plans on `plan_id`. Use `--page-size 500` to exercise pagination locally. For an authenticated simulator, set `SIM_API_TOKEN` in the process environment and pass its HTTP base URL with `--sim-url`.
 
-The team used Codex to configure Docker, implement and test the data pipeline, compare simulator faults and query plans, and prepare the report and demo materials.
+We used Codex to help run Docker, understand the data, develop and test the pipeline, and draft the project report and demo materials.
 
 ## Build the normalized reference model
 
@@ -185,7 +185,7 @@ It copies the cleaned positions without indexes, picks a bus and gate once, and 
 
 ## Report and demo
 
-The [four-page report PDF](docs/report.pdf) summarizes the architecture, reference model, data quality, speed analysis and index benchmark. Its editable [HTML source](docs/report.html) prints on A4. The [ten-minute demo guide](docs/demo.md) includes timings and read-only queries.
+The [four-page report PDF](docs/report.pdf) summarizes the architecture, reference model, data quality, speed analysis and index benchmark. Its editable [HTML source](docs/report.html) prints on A4. The [PowerPoint slides](docs/demo.pptx) include speaker notes, and the [ten-minute demo guide](docs/demo.md) includes timings and read-only queries. The [local load audit CSV](docs/local-load-audit.csv) contains all batch records for the 6,330 readings in the original local capture.
 
 The [end-to-end rehearsal](docs/local-rehearsal.md) records a separate, accelerated local capture that reconciled with the simulator's final count.
 
